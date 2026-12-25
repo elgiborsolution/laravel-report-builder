@@ -48,7 +48,14 @@ class ReportExportController
             ], 202);
         }
 
-        return $this->manager->export($report, $format, $parameters, $options);
+        $rendered = $this->manager->export($report, $format, $parameters, $options);
+
+        // Renderers return a Response (csv/pdf/xlsx), an array (json) or a string (html).
+        return match (true) {
+            $rendered instanceof Response => $rendered,
+            is_array($rendered) => response()->json($rendered),
+            default => response((string) $rendered),
+        };
     }
 
     /**

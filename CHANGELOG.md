@@ -36,6 +36,9 @@ All notable changes to this project are documented here. The format follows
 - `TenantScope::remove()` now removes the tenant clause and its binding.
 - Models now use the `advanced_report_*` tables created by the migrations.
 - Facade accessor, container recursion between the manager and `ExportManager`, `ReportSource::field()` redeclaration, queued export push, inline preview of unsaved reports, and engine type hints for dynamic sources.
+- `advanced_report_permissions.role_id` is a plain indexed column (no FK to an external `roles` table, which broke MySQL with signed INT role ids).
+- Config no longer reads other config files at load time (`filesystems.default`, `queue.default`, ...); fallbacks resolve at use time, fixing queued exports with no export disk set.
+- Synchronous JSON/HTML exports return proper responses instead of a 500.
 - Queued exports no longer run the report twice and no longer fail authorization in the worker.
 
 ### Changed

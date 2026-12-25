@@ -31,7 +31,8 @@ final class ExportOptions
         return new self(
             format: $data['format'] ?? config('advanced-reports.export.default_format', 'pdf'),
             filename: $data['filename'] ?? null,
-            disk: $data['disk'] ?? config('advanced-reports.export.disk'),
+            // Other config files aren't loaded yet when ours is, so fall back here, not in the config.
+            disk: $data['disk'] ?? config('advanced-reports.export.disk') ?? config('filesystems.default'),
             path: $data['path'] ?? config('advanced-reports.export.path'),
             queued: (bool) ($data['queued'] ?? config('advanced-reports.export.queue.enabled', false)),
             queueConnection: $data['queue_connection'] ?? config('advanced-reports.export.queue.connection'),

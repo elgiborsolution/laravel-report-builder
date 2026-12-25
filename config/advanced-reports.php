@@ -16,7 +16,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'database' => [
-        'connection' => env('ADVANCED_REPORTS_DB_CONNECTION', config('database.default')),
+        'connection' => env('ADVANCED_REPORTS_DB_CONNECTION'), // null = app default
         'table_prefix' => 'advanced_report_',
     ],
 
@@ -107,11 +107,11 @@ return [
         'default_format' => 'pdf',
         'queue' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_QUEUE_EXPORTS', false),
-            'connection' => env('ADVANCED_REPORTS_QUEUE_CONNECTION', config('queue.default')),
+            'connection' => env('ADVANCED_REPORTS_QUEUE_CONNECTION'), // null = queue.default
             'queue' => env('ADVANCED_REPORTS_QUEUE_NAME', 'default'),
         ],
         'chunk_size' => (int) env('ADVANCED_REPORTS_EXPORT_CHUNK_SIZE', 1000),
-        'disk' => env('ADVANCED_REPORTS_EXPORT_DISK', config('filesystems.default')),
+        'disk' => env('ADVANCED_REPORTS_EXPORT_DISK'), // null = filesystems.default (resolved at use time)
         'path' => env('ADVANCED_REPORTS_EXPORT_PATH', 'advanced-reports/exports'),
         'retention_days' => (int) env('ADVANCED_REPORTS_EXPORT_RETENTION_DAYS', 7),
     ],
@@ -129,7 +129,7 @@ return [
         'row_limit' => (int) env('ADVANCED_REPORTS_ROW_LIMIT', 0), // 0 = no limit
         'cache' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_CACHE', false),
-            'store' => env('ADVANCED_REPORTS_CACHE_STORE', config('cache.default')),
+            'store' => env('ADVANCED_REPORTS_CACHE_STORE'), // null = cache.default
             'prefix' => 'advanced-reports:',
             'ttl' => (int) env('ADVANCED_REPORTS_CACHE_TTL', 300), // seconds
         ],

@@ -54,7 +54,7 @@ class ExportReportJob implements ShouldQueue
             $result = $manager->execute($report, $this->parameters);
 
             $format = $this->export->format;
-            $disk = $this->options['disk'] ?? config('advanced-reports.export.disk');
+            $disk = $this->options['disk'] ?? config('advanced-reports.export.disk') ?? config('filesystems.default');
             $path = $this->options['path'] ?? config('advanced-reports.export.path');
             $filename = $this->buildFilename($report, $format);
 

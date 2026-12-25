@@ -60,3 +60,30 @@ it('records an export row in the database when queued', function () {
 
     expect(ReportExport::count())->toBe($countBefore + 1);
 });
+
+it('returns a JSON response from the synchronous JSON export endpoint', function () {
+    $this->actingAsUser();
+
+    $this->postJson("/api/advanced-reports/reports/{$this->report->uuid}/export", ['format' => 'json', 'queued' => false])
+        ->assertOk()
+        ->assertJsonStructure(['metadata', 'columns', 'rows'])
+        ->assertJsonPath('rows.0.order_number', 'SO-001');
+});
+
+it('falls back to the default filesystem disk at use time when no export disk is configured', function () {
+    config()->set('advanced-reports.export.disk', null);
+    config()->set('filesystems.default', 'local');
+    \Illuminate\Support\Facades\Storage::fake('local');
+
+    $export = AdvancedReports::queueExport('exportable', 'csv'); // sync queue in tests runs the job
+
+    expect($export->fresh()->disk)->toBe('local')
+        ->and($export->fresh()->status)->toBe(ReportExport::STATUS_COMPLETED);
+});
+
+it('does not hard-link role permissions to an external roles table', function () {
+    $fks = collect(\Illuminate\Support\Facades\Schema::getForeignKeys('advanced_report_permissions'));
+
+    expect($fks->pluck('foreign_table')->all())->not->toContain('roles')
+        ->and(\Illuminate\Support\Facades\Schema::hasColumn('advanced_report_permissions', 'role_id'))->toBeTrue();
+});
