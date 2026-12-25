@@ -25,7 +25,7 @@ class TenantScope implements Scope
 
     public function apply(Builder $builder, Model $model): void
     {
-        if (! config('advanced-reports.security.enforce_tenant_scope', false)) {
+        if (! config('advanced-reports.security.enforce_tenant_scope', true)) {
             return;
         }
 
@@ -37,7 +37,7 @@ class TenantScope implements Scope
         }
     }
 
-    protected function resolveTenantId(): mixed
+    public function resolveTenantId(): mixed
     {
         // 1) Explicit container binding.
         if ($this->container->bound('advanced-reports.tenant')) {

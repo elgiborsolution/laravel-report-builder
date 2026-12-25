@@ -20,6 +20,8 @@ use Symfony\Component\ExpressionLanguage\Token;
  */
 final class SafeExpressionEvaluator implements ExpressionEvaluator
 {
+    private const MAX_LENGTH = 500;
+
     protected ExpressionLanguage $language;
 
     /** @var array<string,callable> */
@@ -96,14 +98,21 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
 
     /**
      * Reject what we don't support: `matches` runs a user-supplied regex
-     * (ReDoS risk on every row); member access could call methods on objects.
+     * (ReDoS), `..` builds ranges (1..1e9 exhausts memory), `**` makes huge
+     * numbers; member access could call methods on objects.
      */
     protected function guard(string $expression): void
     {
+        if (strlen($expression) > self::MAX_LENGTH) {
+            throw new SyntaxError('Formula is longer than '.self::MAX_LENGTH.' characters.');
+        }
+
         $stream = (new Lexer())->tokenize($expression);
         while (! $stream->isEOF()) {
-            if ($stream->current->test(Token::OPERATOR_TYPE, 'matches')) {
-                throw new SyntaxError('The "matches" operator is not allowed in report formulas.');
+            foreach (['matches', '..', '**'] as $operator) {
+                if ($stream->current->test(Token::OPERATOR_TYPE, $operator)) {
+                    throw new SyntaxError("The \"{$operator}\" operator is not allowed in report formulas.");
+                }
             }
             // "." / "?." only lex as punctuation for member access (numbers lex whole).
             if ($stream->current->test(Token::PUNCTUATION_TYPE, '.') || $stream->current->test(Token::PUNCTUATION_TYPE, '?.')) {

@@ -17,6 +17,13 @@ All notable changes to this project are documented here. The format follows
 - Default route middleware is `['api', 'auth:api']` (web: `['web', 'auth']`).
 - Dynamic-source tenant comes from the authenticated user, not request input.
 
+- Formulas reject the range (`..`) and power (`**`) operators and are capped at 500 characters.
+- Hidden fields never leave the engine: rows are projected to non-hidden fields (plain query-builder sources also SELECT only those), and formulas, groups and aggregates may not reference hidden fields.
+- Web preview/download routes run the data source's middleware like the API.
+- Form-builder custom SQL only binds parameters the data source declares; `security.server_parameters` (`tenant_id`, `user_id`) always use server values.
+- Drilldown/link URLs validated with `parse_url` (no backslashes, protocol-relative or non-http(s) URLs).
+- `enforce_tenant_scope` defaults to `true` and resolves the tenant from the binding, resolver or the authenticated user; new reports get the current tenant.
+
 ### Added
 - `permissions` config with `Module.Resource.Action` names (`Reports.Reports.*`, `Reports.Sources.*`).
 - `performance.max_group_rows` (default 50,000) caps in-memory grouping with a clear error.

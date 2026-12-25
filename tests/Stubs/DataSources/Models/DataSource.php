@@ -14,7 +14,7 @@ class DataSource extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['columns' => 'array', 'use_custom_query' => 'boolean'];
+    protected $casts = ['columns' => 'array', 'middlewares' => 'array', 'custom_parameters' => 'array', 'use_custom_query' => 'boolean'];
 
     public function parameters()
     {

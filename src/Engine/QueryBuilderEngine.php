@@ -30,6 +30,15 @@ final class QueryBuilderEngine
     {
         $query = $source->query($parameters);
 
+        // SELECT only the source's non-hidden declared fields, unless the source
+        // built its own SELECT (joins/aliases) or uses Eloquent (relations need keys);
+        // ReportEngine also projects rows, so hidden fields never leave either way.
+        $visible = $source->fields()->reject(fn ($f) => $f->hidden);
+        if ($query instanceof \Illuminate\Database\Query\Builder && $query->columns === null
+            && $visible->isNotEmpty() && $visible->keys()->every(fn ($k) => ! str_contains((string) $k, '.'))) {
+            $query->select($visible->map(fn ($f, $k) => $f->selectExpr ? "{$f->selectExpr} as {$k}" : $k)->values()->all());
+        }
+
         // SELECT: only declared columns; ensure we never dump hidden fields.
         $columns = $this->resolveColumns($source, $definition);
 

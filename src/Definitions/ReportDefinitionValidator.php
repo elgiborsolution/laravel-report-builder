@@ -165,6 +165,8 @@ final class ReportDefinitionValidator
             $field = $g['field'] ?? null;
             if (! $field || ! $source->fields()->has($field)) {
                 $this->errors[] = "Group references unknown field [".($field ?? 'null')."].";
+            } elseif ($source->fields()->get($field)->hidden) {
+                $this->errors[] = "Group references hidden field [{$field}].";
             }
         }
     }
@@ -180,6 +182,9 @@ final class ReportDefinitionValidator
             if (! $field || ! $source->fields()->has($field)) {
                 $this->errors[] = "Aggregate references unknown field [".($field ?? 'null')."].";
                 continue;
+            }
+            if ($source->fields()->get($field)->hidden) {
+                $this->errors[] = "Aggregate references hidden field [{$field}].";
             }
             if (! $source->fields()->get($field)?->aggregatable) {
                 $this->errors[] = "Field [{$field}] is not aggregatable.";
@@ -214,8 +219,10 @@ final class ReportDefinitionValidator
     protected function validateFormulas(ReportDefinition $d): void
     {
         $source = $this->sources->get($d->dataSource);
+        // Hidden fields are not formula inputs: a formula would just echo them back.
         $vars = array_merge(
-            $source->fields()->keys()->all(),
+            $source->fields()->reject(fn ($f) => $f->hidden)->keys()
+                ->flatMap(fn ($k) => array_unique([$k, str_replace('.', '_', $k)]))->all(),
             array_map(fn ($f) => $f['name'] ?? '', $d->formulas),
         );
 

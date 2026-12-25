@@ -34,7 +34,7 @@ $drilldownLink = function (string $field, $value, $row) use ($drilldownMap) {
     }
     $dd = $drilldownMap[$field];
     $url = $dd['url'] ?? $dd['_meta']['url'] ?? null;
-    if (! is_string($url) || ! preg_match('#^(https?://|/(?!/))#i', $url)) {
+    if (! \ElgiborSolution\AdvancedReports\Support\SafeUrl::isSafe($url)) {
         return e((string) $value);
     }
     return '<a href="'.e($url).'" data-drilldown="'.e($field).'">'.e((string) $value).'</a>';

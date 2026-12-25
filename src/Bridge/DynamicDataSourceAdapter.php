@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ElgiborSolution\AdvancedReports\Bridge;
 
 use ElgiborSolution\AdvancedReports\Contracts\ReportSourceContract;
+use ElgiborSolution\AdvancedReports\Security\TenantScope;
 use ElgiborSolution\AdvancedReports\Sources\ReportField;
 use ElgiborSolution\AdvancedReports\Sources\ReportParameter;
 use ESolution\DataSources\Models\DataSource;
@@ -215,22 +216,48 @@ final class DynamicDataSourceAdapter implements ReportSourceContract
 
     /**
      * Turn `:param_name` placeholders in a custom SQL query into positional `?`
-     * bindings. Values never enter the SQL string. Placeholders without a
-     * supplied value are left untouched; `::type` casts are not placeholders.
+     * bindings. Values never enter the SQL string. Server-scoped placeholders
+     * (config `security.server_parameters`) always get the server value; other
+     * placeholders take caller input only when the data source declares them.
+     * Anything else is left untouched (the query then fails closed).
      *
      * @param  array<string,mixed>  $parameters
      * @return array{0:string, 1:array<int,mixed>}
      */
+    /** @return array<string,mixed> */
+    private function serverParameters(): array
+    {
+        $values = [];
+        foreach ((array) config('advanced-reports.security.server_parameters', []) as $name => $source) {
+            $values[$name] = match ($source) {
+                'tenant' => app(TenantScope::class)->resolveTenantId(),
+                'user' => auth()->id(),
+                default => null,
+            };
+        }
+
+        return $values;
+    }
+
     private function bindParameters(string $sql, array $parameters): array
     {
         $bindings = [];
+        $server = $this->serverParameters();
+        // Only parameters the data source declares may come from the caller.
+        $declared = array_merge(
+            $this->parameters()->keys()->all(),
+            array_column((array) ($this->dataSource->custom_parameters ?? []), 'name'),
+        );
         $sql = (string) preg_replace_callback(
             '/(?<![:\w]):([A-Za-z_][A-Za-z0-9_]*)/',
-            function (array $m) use ($parameters, &$bindings) {
-                if (! array_key_exists($m[1], $parameters)) {
+            function (array $m) use ($parameters, &$bindings, $server, $declared) {
+                if (array_key_exists($m[1], $server)) {
+                    $value = $server[$m[1]]; // server-scoped: request/definition input is ignored
+                } elseif (in_array($m[1], $declared, true) && array_key_exists($m[1], $parameters)) {
+                    $value = $parameters[$m[1]];
+                } else {
                     return $m[0];
                 }
-                $value = $parameters[$m[1]];
                 if (! is_scalar($value) && $value !== null && ! $value instanceof \DateTimeInterface) {
                     throw new \InvalidArgumentException("Parameter [{$m[1]}] must be a scalar value.");
                 }

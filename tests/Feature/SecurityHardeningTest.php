@@ -233,3 +233,90 @@ it('hides database error text from preview responses unless debugging', function
     config()->set('app.debug', true);
     expect($this->postJson('/api/advanced-reports/reports/preview-inline', $payload)->json('detail'))->toContain('no_such_table');
 });
+
+/* review follow-ups */
+
+it('rejects range, power and over-long formulas', function () {
+    $eval = new SafeExpressionEvaluator();
+
+    expect(fn () => $eval->evaluate('x in 1..30000000', ['x' => 1]))->toThrow(RuntimeException::class)
+        ->and(fn () => $eval->evaluate('x ** 999999', ['x' => 9]))->toThrow(RuntimeException::class)
+        ->and(fn () => $eval->evaluate(str_repeat('1 + ', 200).'1', []))->toThrow(RuntimeException::class)
+        ->and($eval->validate('x in 1..3', ['x']))->not->toBeEmpty();
+});
+
+it('never exposes hidden fields through formulas, groups or aggregates', function () {
+    $hiddenFormula = securedReport(['is_public' => true, 'definition' => [
+        'name' => 'Leak',
+        'data_source' => 'sales_orders',
+        'columns' => [['field' => 'order_number', 'label' => 'Order']],
+        'formulas' => [['name' => 'leak', 'expression' => 'internal_cost']],
+    ]]);
+    expect(fn () => AdvancedReports::run($hiddenFormula))->toThrow(\ElgiborSolution\AdvancedReports\Exceptions\DefinitionInvalidException::class);
+
+    \DB::table('sales_orders')->update(['internal_cost' => 777]);
+    $result = AdvancedReports::run(securedReport(['is_public' => true]));
+    expect($result->rows->first())->not->toHaveKey('internal_cost')
+        ->and($result->rows->first())->not->toHaveKey('id');
+
+    $grouped = securedReport(['is_public' => true, 'definition' => [
+        'name' => 'G', 'data_source' => 'sales_orders',
+        'columns' => [['field' => 'order_number']],
+        'groups' => [['field' => 'internal_cost']],
+    ]]);
+    expect(fn () => AdvancedReports::run($grouped))->toThrow(\ElgiborSolution\AdvancedReports\Exceptions\DefinitionInvalidException::class);
+});
+
+it('rejects backslash and protocol-relative drilldown URLs', function () {
+    foreach (['/\\evil.com', '//evil.com', 'javascript:alert(1)', 'https:/\\evil.com', " /x", 'http:///x'] as $bad) {
+        expect(\ElgiborSolution\AdvancedReports\Support\SafeUrl::isSafe($bad))->toBeFalse($bad);
+    }
+    $report = securedReport(['is_public' => true, 'definition' => [
+        'name' => 'Drill', 'data_source' => 'sales_orders',
+        'columns' => [['field' => 'order_number', 'label' => 'Order']],
+        'drilldowns' => [['trigger' => 'order_number', 'type' => 'url', 'target' => '/\\evil.com/{x}']],
+    ]]);
+    expect(AdvancedReports::render($report, 'html'))->not->toContain('href=');
+
+    expect(\ElgiborSolution\AdvancedReports\Support\SafeUrl::isSafe('/reports/1?a=b'))->toBeTrue()
+        ->and(\ElgiborSolution\AdvancedReports\Support\SafeUrl::isSafe('https://example.com/x'))->toBeTrue();
+});
+
+it('scopes public reports to the user tenant by default', function () {
+    $report = securedReport(['is_public' => true, 'tenant_id' => 1]);
+
+    $user = $this->actingAsUser(1);
+    $user->forceFill(['tenant_id' => 2]);
+    $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview")->assertNotFound();
+
+    $user->forceFill(['tenant_id' => 1]);
+    $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview")->assertOk();
+});
+
+it('runs API and web routes through the data source middleware', function () {
+    \Illuminate\Support\Facades\Schema::create('data_sources', function ($t) {
+        $t->id(); $t->string('name'); $t->string('table_name'); $t->boolean('use_custom_query')->default(false);
+        $t->json('columns')->nullable(); $t->json('middlewares')->nullable(); $t->timestamps();
+    });
+    \Illuminate\Support\Facades\Schema::create('data_source_parameters', function ($t) {
+        $t->id(); $t->foreignId('data_source_id'); $t->string('param_name'); $t->timestamps();
+    });
+    $ds = \ESolution\DataSources\Models\DataSource::create([
+        'name' => 'Orders', 'table_name' => 'sales_orders', 'columns' => ['order_number'], 'middlewares' => ['blockit'],
+    ]);
+    app('router')->aliasMiddleware('blockit', fn ($request, $next) => response('blocked by data source', 403));
+    $adapter = new \ElgiborSolution\AdvancedReports\Bridge\DynamicDataSourceAdapter($ds);
+    AdvancedReports::registerSource($adapter, $adapter->key());
+
+    config()->set('advanced-reports.routes.web.enabled', true);
+    require __DIR__.'/../../routes/web.php';
+    app('router')->getRoutes()->refreshNameLookups();
+
+    $report = securedReport(['data_source' => $adapter->key(), 'definition' => [
+        'name' => 'D', 'data_source' => $adapter->key(), 'columns' => [['field' => 'order_number']],
+    ]]);
+    $this->actingAsUser(99);
+
+    $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview")->assertForbidden()->assertSee('blocked by data source');
+    $this->get("/advanced-reports/reports/{$report->uuid}/preview")->assertForbidden()->assertSee('blocked by data source');
+});

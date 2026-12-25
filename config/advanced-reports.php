@@ -31,9 +31,14 @@ return [
     'security' => [
         'require_source_registration' => true,
         'enforce_permissions' => (bool) env('ADVANCED_REPORTS_ENFORCE_PERMISSIONS', true),
-        'enforce_tenant_scope' => (bool) env('ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE', false),
+        // Scopes reports/runs/exports to the current tenant (binding `advanced-reports.tenant`,
+        // `tenant_resolver`, or the authenticated user's tenant column). No tenant = no filter.
+        'enforce_tenant_scope' => (bool) env('ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE', true),
         'tenant_column' => env('ADVANCED_REPORTS_TENANT_COLUMN', 'tenant_id'),
         'tenant_resolver' => env('ADVANCED_REPORTS_TENANT_RESOLVER', null),
+        // Custom-SQL placeholders of form-builder data sources that always take a
+        // server value and can never be set by request/definition parameters.
+        'server_parameters' => ['tenant_id' => 'tenant', 'user_id' => 'user'],
     ],
 
     /*

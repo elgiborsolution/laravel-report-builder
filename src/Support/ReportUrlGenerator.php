@@ -60,7 +60,7 @@ final class ReportUrlGenerator
     protected function absoluteUrl(string $template, array $parameters): ?string
     {
         // Only http(s) or same-origin paths: blocks javascript:/data: drilldown targets.
-        if (! preg_match('#^(https?://|/(?!/))#i', $template)) {
+        if (! SafeUrl::isSafe($template)) {
             return null;
         }
 
@@ -69,6 +69,6 @@ final class ReportUrlGenerator
             $resolved = str_replace('{'.$key.'}', rawurlencode((string) $value), $resolved);
         }
 
-        return $resolved;
+        return SafeUrl::isSafe($resolved) ? $resolved : null;
     }
 }

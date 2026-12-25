@@ -203,13 +203,20 @@ grants run and export). The global permissions above grant the action on every r
 - Conditional-formatting styles are reduced to an allow-list of CSS properties and plain values
   (no `url()`, `expression()`, `@import`, `javascript:`) and escaped; drilldown URLs must be http(s)
   or same-origin paths.
-- Formulas run in Symfony ExpressionLanguage without `constant()`/`enum()`; `matches` and member
-  access (`a.b`, `a.b()`) are rejected. `now()`/`date()` return ISO-8601 strings.
+- Formulas run in Symfony ExpressionLanguage without `constant()`/`enum()`; `matches`, `..`, `**` and
+  member access (`a.b`, `a.b()`) are rejected, and formulas are capped at 500 characters. Formulas,
+  groups and aggregates cannot use hidden fields; result rows only ever contain non-hidden fields. `now()`/`date()` return ISO-8601 strings.
 - Preview failures return `Preview failed.` plus an `error_id` that matches the logged exception;
   details are included only when `app.debug` is on.
 - Grouping happens in PHP memory and is capped by `advanced-reports.performance.max_group_rows`
   (default 50,000 rows).
 - The dynamic-source tenant is taken from the authenticated user, never from request input.
+- Form-builder custom SQL binds only parameters the data source declares. Placeholders listed in
+  `security.server_parameters` (default `tenant_id` => current tenant, `user_id` => current user)
+  always get the server value.
+- Tenant scoping is on by default (`enforce_tenant_scope`): reports, runs and exports, public ones
+  included, are limited to the current tenant (binding `advanced-reports.tenant`, `tenant_resolver`,
+  or the user's `tenant_column`). Users without a tenant see unscoped data.
 
 ## Scheduling
 
@@ -255,7 +262,12 @@ The test suite uses Pest on Orchestra Testbench with an in-memory SQLite databas
   `export` (was `view`).
 - Preview responses return `row_count` / `truncated` at the top level (also still under `metadata`)
   and contain only declared columns and formulas.
-- Formulas using `constant()`, `enum()`, `matches` or member access now fail validation; `now()` and
+- Tenant scoping is enabled by default; set `ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE=false` for the old
+  behaviour. Custom SQL placeholders `:tenant_id` / `:user_id` are server-filled; other placeholders
+  must be declared data-source parameters.
+- Formulas, groups and aggregates referencing hidden fields fail validation; result rows contain only
+  non-hidden source fields.
+- Formulas using `constant()`, `enum()`, `matches`, `..`, `**` or member access now fail validation; `now()` and
   `date()` return ISO-8601 strings instead of Carbon objects.
 - Preview error responses are `{message, error_id}` (plus `detail` in debug) instead of the raw error.
 - Conditional-formatting styles outside the CSS allow-list are dropped. Drilldown `url` targets must
