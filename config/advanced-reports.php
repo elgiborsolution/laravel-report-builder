@@ -60,6 +60,8 @@ return [
         'sources.view' => 'Reports.Sources.View',
         'sources.connect' => 'Reports.Sources.Connect',
         'sources.disconnect' => 'Reports.Sources.Disconnect',
+        // With tenant scoping on, users without a tenant see nothing unless granted this.
+        'tenants.view_all' => 'Reports.Tenants.ViewAll',
     ],
 
     /*

@@ -149,7 +149,7 @@ role permissions; otherwise define Gates with these names. Create them with:
 ```bash
 php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports.Create Reports.Reports.Edit \
     Reports.Reports.Delete Reports.Reports.Run Reports.Reports.Export \
-    Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect
+    Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect Reports.Tenants.ViewAll
 ```
 
 | Permission | Allows |
@@ -163,6 +163,7 @@ php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports
 | `Reports.Sources.View` | List sources and read source / designer schemas |
 | `Reports.Sources.Connect` | List available form-builder data sources and connect them |
 | `Reports.Sources.Disconnect` | Disconnect a dynamic source |
+| `Reports.Tenants.ViewAll` | With tenant scoping on, lets a user without a tenant see all tenants' reports |
 
 Per-report rules (`ReportPolicy`) still apply on top: the creator may do everything with their own
 report, public reports can be viewed / run / exported by any authenticated user, and
@@ -216,7 +217,8 @@ grants run and export). The global permissions above grant the action on every r
   always get the server value.
 - Tenant scoping is on by default (`enforce_tenant_scope`): reports, runs and exports, public ones
   included, are limited to the current tenant (binding `advanced-reports.tenant`, `tenant_resolver`,
-  or the user's `tenant_column`). Users without a tenant see unscoped data.
+  or the user's `tenant_column`). Fail closed: an authenticated user without a tenant sees nothing
+  unless granted `Reports.Tenants.ViewAll`. Console/queue work without a user is unscoped.
 
 ## Scheduling
 
@@ -262,7 +264,8 @@ The test suite uses Pest on Orchestra Testbench with an in-memory SQLite databas
   `export` (was `view`).
 - Preview responses return `row_count` / `truncated` at the top level (also still under `metadata`)
   and contain only declared columns and formulas.
-- Tenant scoping is enabled by default; set `ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE=false` for the old
+- Tenant scoping is enabled by default and fails closed: tenant-less users need
+  `Reports.Tenants.ViewAll` (e.g. super-admins); set `ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE=false` for the old
   behaviour. Custom SQL placeholders `:tenant_id` / `:user_id` are server-filled; other placeholders
   must be declared data-source parameters.
 - Formulas, groups and aggregates referencing hidden fields fail validation; result rows contain only

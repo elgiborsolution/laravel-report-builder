@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Database\Query\Expression;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Global scope that automatically filters queries to the current tenant.
@@ -34,6 +35,19 @@ class TenantScope implements Scope
 
         if ($tenantId !== null) {
             $builder->where($model->qualifyColumn($column), $tenantId);
+
+            return;
+        }
+
+        // Fail closed: a tenant-less user sees nothing unless granted the view-all permission.
+        // Console/queue work without a user (commands, queued exports authorized at dispatch) is unscoped.
+        $user = $this->container->make('auth')->user();
+        if ($user === null && $this->container->runningInConsole()) {
+            return;
+        }
+        $viewAll = (config('advanced-reports.permissions') ?? [])['tenants.view_all'] ?? null;
+        if ($user === null || ! is_string($viewAll) || ! Gate::forUser($user)->allows($viewAll)) {
+            $builder->whereRaw('1 = 0');
         }
     }
 

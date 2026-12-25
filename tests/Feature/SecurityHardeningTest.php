@@ -17,6 +17,7 @@ beforeEach(function () {
     AdvancedReports::registerSource(SalesOrderReportSource::class);
     config()->set('advanced-reports.security.enforce_permissions', true);
     $this->grantAllPermissions = false;
+    $this->grantedAbilities = ['Reports.Tenants.ViewAll']; // test users have no tenant
 });
 
 function securedReport(array $attributes = []): Report
@@ -62,7 +63,7 @@ it('requires a permission for inline preview', function () {
 
     $this->postJson('/api/advanced-reports/reports/preview-inline', $payload)->assertForbidden();
 
-    $this->grantedAbilities = ['Reports.Reports.Create'];
+    $this->grantedAbilities[] = 'Reports.Reports.Create';
     $this->postJson('/api/advanced-reports/reports/preview-inline', $payload)->assertOk();
 });
 
@@ -85,7 +86,7 @@ it('requires a permission to list source schemas', function () {
 
     $this->getJson('/api/advanced-reports/sources/sales_orders/schema')->assertForbidden();
 
-    $this->grantedAbilities = ['Reports.Sources.View'];
+    $this->grantedAbilities[] = 'Reports.Sources.View';
     $this->getJson('/api/advanced-reports/sources/sales_orders/schema')->assertOk();
 });
 
@@ -108,7 +109,7 @@ it('lets a global Module.Resource.Action permission act on any report', function
 
     expect($policy->edit($user, $report))->toBeFalse();
 
-    $this->grantedAbilities = ['Reports.Reports.Edit'];
+    $this->grantedAbilities[] = 'Reports.Reports.Edit';
     expect($policy->edit($user, $report))->toBeTrue()
         ->and($policy->delete($user, $report))->toBeFalse();
 });
@@ -208,7 +209,7 @@ it('returns formula date helpers as scalars and rejects member access', function
 });
 
 it('hides database error text from preview responses unless debugging', function () {
-    $this->grantedAbilities = ['Reports.Reports.Create'];
+    $this->grantedAbilities[] = 'Reports.Reports.Create';
     $this->actingAsUser(1);
     AdvancedReports::registerSource(new class extends SalesOrderReportSource
     {
@@ -319,4 +320,16 @@ it('runs API and web routes through the data source middleware', function () {
 
     $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview")->assertForbidden()->assertSee('blocked by data source');
     $this->get("/advanced-reports/reports/{$report->uuid}/preview")->assertForbidden()->assertSee('blocked by data source');
+});
+
+it('fails closed for users without a tenant unless they may view all tenants', function () {
+    $report = securedReport(['is_public' => true, 'tenant_id' => 1]);
+    $this->actingAsUser(1);
+
+    $this->grantedAbilities = [];
+    $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview")->assertNotFound();
+    expect(Report::count())->toBe(0);
+
+    $this->grantedAbilities = ['Reports.Tenants.ViewAll'];
+    $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview")->assertOk();
 });
