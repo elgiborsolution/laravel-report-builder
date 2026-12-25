@@ -10,7 +10,10 @@ use ElgiborSolution\AdvancedReports\Definitions\ReportDefinition;
 use ElgiborSolution\AdvancedReports\Definitions\ReportDefinitionValidator;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use Illuminate\Http\Request;
+use ElgiborSolution\AdvancedReports\Exceptions\DefinitionInvalidException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -85,8 +88,18 @@ class ReportPreviewController
                     parameters: $parameters,
                     user: $request->user(),
                 );
+            } catch (DefinitionInvalidException $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
             } catch (\Throwable $e) {
-                return response()->json(['message' => 'Preview failed: '.$e->getMessage()], 422);
+                // Never leak SQL/driver text to clients; log it under a correlation id.
+                $errorId = (string) Str::uuid();
+                Log::error('advanced-reports preview failed', ['error_id' => $errorId, 'exception' => $e]);
+
+                return response()->json(array_filter([
+                    'message' => 'Preview failed.',
+                    'error_id' => $errorId,
+                    'detail' => config('app.debug') ? $e->getMessage() : null,
+                ]), 422);
             }
 
             // Only declared columns and formulas leave the server (never hidden/undeclared fields).

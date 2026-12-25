@@ -12,7 +12,8 @@ All notable changes to this project are documented here. The format follows
 - Preview, run and export of dynamic sources pass through the data source's own middleware.
 - Previews only return declared columns and formulas (no hidden fields).
 - HTML/PDF conditional-formatting styles are allow-listed and escaped; drilldown URLs restricted to http(s)/relative.
-- Formula evaluator no longer exposes `constant()`/`enum()` and rejects the `matches` operator.
+- Formula evaluator no longer exposes `constant()`/`enum()`, rejects the `matches` operator and member access (`a.b`, `a.b()`); `now()`/`date()` return ISO-8601 strings and object values never reach formulas.
+- Preview errors return a generic message plus `error_id` (details logged; shown only with `app.debug`); export status hides stored error text unless debugging.
 - Default route middleware is `['api', 'auth:api']` (web: `['web', 'auth']`).
 - Dynamic-source tenant comes from the authenticated user, not request input.
 

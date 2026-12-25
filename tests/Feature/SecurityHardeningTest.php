@@ -193,3 +193,43 @@ it('fails clearly when grouping exceeds the configured row cap', function () {
 
     expect(fn () => AdvancedReports::run($report))->toThrow(AdvancedReportException::class, 'more than 2 rows');
 });
+
+it('returns formula date helpers as scalars and rejects member access', function () {
+    $eval = new SafeExpressionEvaluator();
+
+    expect($eval->evaluate('now()', []))->toBeString()
+        ->and($eval->evaluate('date("2026-01-02")', []))->toStartWith('2026-01-02T')
+        ->and($eval->evaluate('total * 1.5', ['total' => 2]))->toEqual(3)
+        ->and(fn () => $eval->evaluate('now().addDays(1)', []))->toThrow(RuntimeException::class)
+        ->and(fn () => $eval->evaluate('d.timestamp', ['d' => new DateTime()]))->toThrow(RuntimeException::class)
+        ->and(fn () => $eval->evaluate('d?.format("Y")', ['d' => new DateTime()]))->toThrow(RuntimeException::class)
+        ->and($eval->validate('now().addDays(1)', []))->not->toBeEmpty()
+        ->and($eval->evaluate('d', ['d' => new DateTime('2026-03-04')]))->toStartWith('2026-03-04T');
+});
+
+it('hides database error text from preview responses unless debugging', function () {
+    $this->grantedAbilities = ['Reports.Reports.Create'];
+    $this->actingAsUser(1);
+    AdvancedReports::registerSource(new class extends SalesOrderReportSource
+    {
+        public function key(): string { return 'broken'; }
+
+        public function query(array $parameters = []): \Illuminate\Contracts\Database\Query\Builder
+        {
+            return \DB::table('no_such_table');
+        }
+    });
+    $payload = ['definition' => ['name' => 'x', 'data_source' => 'broken', 'columns' => [['field' => 'order_number']]]];
+    \Illuminate\Support\Facades\Log::spy();
+
+    config()->set('app.debug', false);
+    $response = $this->postJson('/api/advanced-reports/reports/preview-inline', $payload)->assertStatus(422);
+    expect($response->json('message'))->toBe('Preview failed.')
+        ->and($response->json('error_id'))->toBeString()
+        ->and($response->getContent())->not->toContain('no_such_table')->not->toContain('SQLSTATE');
+    \Illuminate\Support\Facades\Log::shouldHaveReceived('error')
+        ->withArgs(fn ($msg, $ctx) => $ctx['error_id'] === $response->json('error_id'));
+
+    config()->set('app.debug', true);
+    expect($this->postJson('/api/advanced-reports/reports/preview-inline', $payload)->json('detail'))->toContain('no_such_table');
+});

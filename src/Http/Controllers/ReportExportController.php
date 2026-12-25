@@ -65,7 +65,9 @@ class ReportExportController
             'file_path' => $export->file_path,
             'disk' => $export->disk,
             'completed_at' => $export->completed_at?->toIso8601String(),
-            'error_message' => $export->error_message,
+            // Stored message may hold SQL/driver text: only expose it in debug mode.
+            'error_message' => $export->error_message === null ? null
+                : (config('app.debug') ? $export->error_message : 'Export failed.'),
         ]);
     }
 

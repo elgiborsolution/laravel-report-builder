@@ -73,8 +73,9 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
     {
         // The ExpressionLanguage ships with arithmetic/logic; we add helpers.
         foreach ([
-            'now' => fn () => \Carbon\Carbon::now(),
-            'date' => fn ($v) => \Carbon\Carbon::parse($v),
+            // Scalars only: Carbon objects would expose their methods to formulas.
+            'now' => fn () => \Carbon\Carbon::now()->toIso8601String(),
+            'date' => fn ($v) => \Carbon\Carbon::parse($v)->toIso8601String(),
             'round' => fn (...$args) => round(...$args),
             'abs' => fn ($v) => abs($v),
             'int' => fn ($v) => (int) $v,
@@ -94,8 +95,8 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
     }
 
     /**
-     * Reject operators we don't support: `matches` runs a user-supplied regex
-     * (ReDoS risk on every row).
+     * Reject what we don't support: `matches` runs a user-supplied regex
+     * (ReDoS risk on every row); member access could call methods on objects.
      */
     protected function guard(string $expression): void
     {
@@ -103,6 +104,10 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
         while (! $stream->isEOF()) {
             if ($stream->current->test(Token::OPERATOR_TYPE, 'matches')) {
                 throw new SyntaxError('The "matches" operator is not allowed in report formulas.');
+            }
+            // "." / "?." only lex as punctuation for member access (numbers lex whole).
+            if ($stream->current->test(Token::PUNCTUATION_TYPE, '.') || $stream->current->test(Token::PUNCTUATION_TYPE, '?.')) {
+                throw new SyntaxError('Method calls and property access are not allowed in report formulas.');
             }
             $stream->next();
         }
@@ -122,6 +127,12 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
     {
         $flat = [];
         foreach ($context as $key => $value) {
+            // Objects never reach the expression: dates become ISO strings, others are dropped.
+            if ($value instanceof \DateTimeInterface) {
+                $value = \Carbon\Carbon::instance($value)->toIso8601String();
+            } elseif (is_object($value)) {
+                continue;
+            }
             $flat[str_replace('.', '_', (string) $key)] = $value;
         }
 
