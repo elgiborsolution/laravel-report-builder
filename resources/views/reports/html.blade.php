@@ -22,8 +22,7 @@ $styleForCell = function (string $field, $value) use ($conditionalStyles) {
             default => false,
         };
         if ($match) {
-            $css = collect($rule['style'] ?? [])->map(fn ($v, $k) => str_replace('_', '-', $k).': '.$v)->implode('; ');
-            return $css ? "style=\"{$css}\"" : '';
+            return \ElgiborSolution\AdvancedReports\Support\CssSanitizer::declarations((array) ($rule['style'] ?? []));
         }
     }
     return '';
@@ -34,8 +33,8 @@ $drilldownLink = function (string $field, $value, $row) use ($drilldownMap) {
         return e((string) $value);
     }
     $dd = $drilldownMap[$field];
-    $url = $dd['_meta']['url'] ?? null;
-    if (! $url) {
+    $url = $dd['url'] ?? $dd['_meta']['url'] ?? null;
+    if (! \ElgiborSolution\AdvancedReports\Support\SafeUrl::isSafe($url)) {
         return e((string) $value);
     }
     return '<a href="'.e($url).'" data-drilldown="'.e($field).'">'.e((string) $value).'</a>';
@@ -60,6 +59,7 @@ $drilldownLink = function (string $field, $value, $row) use ($drilldownMap) {
         a[data-drilldown] { color: #2563eb; text-decoration: none; }
         a[data-drilldown]:hover { text-decoration: underline; }
     </style>
+    @yield('styles')
 </head>
 <body>
     <h1>{{ $report->name }}</h1>
@@ -90,9 +90,9 @@ $drilldownLink = function (string $field, $value, $row) use ($drilldownMap) {
                         @php
                             $field = $col['field'] ?? '';
                             $value = data_get($row, $field);
-                            $styleAttr = $styleForCell($field, $value);
+                            $css = $styleForCell($field, $value);
                         @endphp
-                        <td {!! $styleAttr !!}>{!! $drilldownLink($field, $value, $row) !!}</td>
+                        <td @if ($css !== '') style="{{ $css }}" @endif>{!! $drilldownLink($field, $value, $row) !!}</td>
                     @endforeach
                 </tr>
             @endforeach

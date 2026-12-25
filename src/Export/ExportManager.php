@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Export;
 
-use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
+use ElgiborSolution\AdvancedReports\Engine\ReportEngine;
 use ElgiborSolution\AdvancedReports\Engine\ReportResult;
 use ElgiborSolution\AdvancedReports\Events\ReportExportCompleted;
 use ElgiborSolution\AdvancedReports\Events\ReportExportFailed;
@@ -20,10 +20,10 @@ use Illuminate\Support\Facades\Queue;
  * Manages synchronous and queued exports. The ExportManager wraps the
  * renderers and handles file persistence for queued exports.
  */
-final class ExportManager
+class ExportManager
 {
     public function __construct(
-        protected AdvancedReportsManager $manager,
+        protected ReportEngine $engine,
     ) {}
 
     /**
@@ -37,7 +37,7 @@ final class ExportManager
     ): mixed {
         $opts = ExportOptions::fromArray(array_merge($options, ['format' => $format]));
 
-        return $this->manager->engine()->render($result, $format, $opts->toArray());
+        return $this->engine->render($result, $format, $opts->toArray());
     }
 
     /**
@@ -66,8 +66,7 @@ final class ExportManager
         $job = new ExportReportJob($export, $parameters, $opts->toArray());
 
         Queue::connection($opts->queueConnection ?? config('queue.default'))
-            ->onQueue($opts->queueName ?? 'default')
-            ->push($job);
+            ->pushOn($opts->queueName ?? 'default', $job);
 
         return $export;
     }

@@ -42,7 +42,8 @@ class DataSourceBridgeController
 
         $key = $this->bridge->connect(
             dataSourceId: $dataSourceId,
-            tenantId: $request->input('tenant_id') ? (int) $request->input('tenant_id') : null,
+            // Tenant comes from the authenticated user, never from request input.
+            tenantId: ($tenant = data_get($request->user(), config('advanced-reports.security.tenant_column', 'tenant_id'))) !== null ? (int) $tenant : null,
             userId: $request->user()?->getAuthIdentifier() ? (int) $request->user()->getAuthIdentifier() : null,
         );
 

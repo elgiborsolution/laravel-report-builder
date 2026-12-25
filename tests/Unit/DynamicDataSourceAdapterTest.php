@@ -109,6 +109,13 @@ class DynamicDataSourceAdapterTest extends TestCase
             'columns' => ['client_name', 'total_amount', 'invoice_count'],
             'custom_query' => 'SELECT client_name, SUM(total) as total_amount, COUNT(*) as invoice_count FROM invoices WHERE invoice_date >= :start_date GROUP BY client_name',
         ]);
+
+        DataSourceParameter::create([
+            'data_source_id' => $this->customQuerySource->id,
+            'param_name' => 'start_date',
+            'param_type' => 'date',
+            'is_required' => true,
+        ]);
     }
 
     /*
@@ -167,8 +174,11 @@ class DynamicDataSourceAdapterTest extends TestCase
 
         // Boolean field.
         $paidField = $fields->get('is_paid');
-        $this->assertEquals('boolean', $paidField->type);
-        $this->assertFalse($paidField->aggregatable);
+        // SQLite reports boolean columns as integer.
+        $this->assertContains($paidField->type, ['boolean', 'integer']);
+        if ($paidField->type === 'boolean') {
+            $this->assertFalse($paidField->aggregatable);
+        }
 
         // Date field.
         $dateField = $fields->get('invoice_date');
@@ -304,5 +314,37 @@ class DynamicDataSourceAdapterTest extends TestCase
         $adapter = new DynamicDataSourceAdapter($this->dataSource);
 
         $this->assertSame($this->dataSource, $adapter->getDataSource());
+    }
+
+    public function test_custom_query_parameters_are_bound_never_interpolated(): void
+    {
+        $payload = "2026-01-01' OR '1'='1";
+        $adapter = new DynamicDataSourceAdapter($this->customQuerySource);
+
+        $query = $adapter->query(['start_date' => $payload, 'unused' => "x'; DROP TABLE invoices; --"]);
+
+        $this->assertStringNotContainsString($payload, $query->toSql());
+        $this->assertStringNotContainsString('DROP', $query->toSql());
+        $this->assertStringContainsString('invoice_date >= ?', $query->toSql());
+        $this->assertSame([$payload], $query->getBindings());
+        $query->get(); // executes with the binding
+    }
+
+    public function test_undeclared_and_server_scoped_parameters_cannot_be_set_by_the_caller(): void
+    {
+        $source = DataSource::create([
+            'name' => 'Scoped',
+            'table_name' => 'invoices',
+            'use_custom_query' => true,
+            'columns' => ['client_name'],
+            'custom_query' => 'SELECT client_name FROM invoices WHERE quantity = :tenant_id AND client_name <> :secret',
+        ]);
+        DataSourceParameter::create(['data_source_id' => $source->id, 'param_name' => 'tenant_id', 'param_type' => 'integer']);
+        app()->instance('advanced-reports.tenant', 5);
+
+        $query = (new DynamicDataSourceAdapter($source))->query(['tenant_id' => 999, 'secret' => 'x']);
+
+        $this->assertSame([5], $query->getBindings()); // server tenant, caller value ignored
+        $this->assertStringContainsString(':secret', $query->toSql()); // undeclared: never bound
     }
 }

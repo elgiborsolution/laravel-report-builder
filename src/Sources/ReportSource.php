@@ -96,16 +96,6 @@ abstract class ReportSource implements ReportSourceContract
     }
 
     /**
-     * Look up a field by key. Hidden fields are returned here so internal
-     * resolvers (filters/formulas) can use them, but renderers MUST skip them
-     * unless explicitly required by an aggregate/internal reference.
-     */
-    public function field(string $key): ?ReportField
-    {
-        return $this->fields()->get($key);
-    }
-
-    /**
      * The base table/alias for SELECT qualification. Override if your query
      * uses joins/aliases. Default: the underlying Eloquent model table.
      */
@@ -123,12 +113,12 @@ abstract class ReportSource implements ReportSourceContract
     /** @param array<string,mixed> ...$with */
     protected function field(string $key, string $label, string $type = 'string', ...$with): ReportField
     {
-        return new ReportField(key: $key, label: $label, type: $type, ...$with);
+        return new ReportField(...['key' => $key, 'label' => $label, 'type' => $type, ...$with]);
     }
 
     protected function param(string $name, string $type = 'string', bool $required = false, ...$with): ReportParameter
     {
-        return new ReportParameter(name: $name, type: $type, required: $required, ...$with);
+        return new ReportParameter(...['name' => $name, 'type' => $type, 'required' => $required, ...$with]);
     }
 
     /**

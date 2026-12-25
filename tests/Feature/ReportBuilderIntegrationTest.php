@@ -126,8 +126,7 @@ class ReportBuilderIntegrationTest extends TestCase
     protected function actingAsTestUser(): void
     {
         $userModel = config('auth.providers.users.model', \Illuminate\Foundation\Auth\User::class);
-        $user = new $userModel(['id' => 1, 'name' => 'Test User', 'email' => 'test@example.com']);
-        $user->id = 1;
+        $user = (new $userModel)->forceFill(['id' => 1, 'name' => 'Test User', 'email' => 'test@example.com']);
 
         // Ensure user exists in DB for foreign key constraints.
         if (Schema::hasTable('users')) {
@@ -323,7 +322,7 @@ class ReportBuilderIntegrationTest extends TestCase
         $sourceKey = $this->connectDataSource();
         $report = $this->createReportWithConnectedSource($sourceKey);
 
-        $response = $this->postJson("/api/advanced-reports/reports/{$report->id}/preview", [
+        $response = $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview", [
             'parameters' => [],
         ]);
 
@@ -391,7 +390,7 @@ class ReportBuilderIntegrationTest extends TestCase
 
         // The controller calls $this->manager->export() for synchronous exports,
         // so we test the endpoint responds correctly.
-        $response = $this->postJson("/api/advanced-reports/reports/{$report->id}/export", [
+        $response = $this->postJson("/api/advanced-reports/reports/{$report->uuid}/export", [
             'format' => 'pdf',
             'queued' => false,
         ]);
@@ -418,7 +417,7 @@ class ReportBuilderIntegrationTest extends TestCase
                 ]));
         });
 
-        $response = $this->postJson("/api/advanced-reports/reports/{$report->id}/export", [
+        $response = $this->postJson("/api/advanced-reports/reports/{$report->uuid}/export", [
             'format' => 'xlsx',
             'queued' => false,
         ]);
@@ -538,7 +537,7 @@ class ReportBuilderIntegrationTest extends TestCase
         $sourceKey = $this->connectDataSource();
         $report = $this->createReportWithConnectedSource($sourceKey);
 
-        $response = $this->postJson("/api/advanced-reports/reports/{$report->id}/preview");
+        $response = $this->postJson("/api/advanced-reports/reports/{$report->uuid}/preview");
 
         $response->assertOk();
         $this->assertLessThanOrEqual(50, count($response->json('rows')));

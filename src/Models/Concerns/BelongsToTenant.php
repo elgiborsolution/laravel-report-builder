@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Models\Concerns;
 
+use ElgiborSolution\AdvancedReports\Security\TenantScope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -14,18 +15,16 @@ trait BelongsToTenant
 {
     public static function bootBelongsToTenant(): void
     {
+        // Resolves the tenant from the `advanced-reports.tenant` binding, the configured
+        // resolver, or the authenticated user's tenant column (see TenantScope).
         static::addGlobalScope('tenant', function (Builder $builder) {
-            if (! config('advanced-reports.security.enforce_tenant_scope', false)) {
-                return;
-            }
+            app(TenantScope::class)->apply($builder, $builder->getModel());
+        });
 
+        static::creating(function ($model) {
             $column = config('advanced-reports.security.tenant_column', 'tenant_id');
-            $tenantId = app()->bound('advanced-reports.tenant')
-                ? app('advanced-reports.tenant')
-                : null;
-
-            if ($tenantId !== null) {
-                $builder->where($builder->qualifyColumn($column), $tenantId);
+            if (config('advanced-reports.security.enforce_tenant_scope', true) && $model->getAttribute($column) === null) {
+                $model->setAttribute($column, app(TenantScope::class)->resolveTenantId());
             }
         });
     }

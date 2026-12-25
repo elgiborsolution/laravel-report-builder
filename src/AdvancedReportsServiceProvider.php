@@ -80,6 +80,15 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
         $this->registerPolicies();
         $this->registerRoutes();
 
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
+            if (config('advanced-reports.schedules.enabled', true)) {
+                $schedule->command('advanced-reports:run-schedules')
+                    ->cron((string) config('advanced-reports.schedules.cron', '* * * * *'))
+                    ->withoutOverlapping()
+                    ->onOneServer();
+            }
+        });
+
         // Boot persisted dynamic data source connections into the registry.
         $this->bootDynamicSources();
 
@@ -98,6 +107,7 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
             InstallCommand::class,
             MakeReportSourceCommand::class,
             CleanupReportRunsCommand::class,
+            \ElgiborSolution\AdvancedReports\Console\RunSchedulesCommand::class,
         ]);
     }
 
@@ -149,6 +159,11 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
      */
     protected function bootDynamicSources(): void
     {
+        // The bridge is optional: it needs elgibor-solution/laravel-form-builder.
+        if (! class_exists(\ESolution\DataSources\Models\DataSource::class)) {
+            return;
+        }
+
         try {
             /** @var \ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge $bridge */
             $bridge = $this->app->make(\ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge::class);

@@ -25,10 +25,8 @@ return new class extends Migration
                 ->constrained('users')
                 ->cascadeOnDelete();
 
-            $table->foreignId('role_id')
-                ->nullable()
-                ->constrained()
-                ->cascadeOnDelete();
+            // No FK: roles live in another package with its own key type (e.g. signed INT).
+            $table->unsignedBigInteger('role_id')->nullable()->index();
 
             // view, edit, run, export, delete
             $table->string('permission')->default('view');

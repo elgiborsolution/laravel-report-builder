@@ -121,7 +121,7 @@ final class ReportDefinitionValidator
             }
 
             // Hidden fields may not be displayed directly in a column.
-            if ($source->field($field)?->hidden) {
+            if ($source->fields()->get($field)?->hidden) {
                 $this->errors[] = "Column [{$field}] references a hidden field and cannot be displayed.";
             }
         }
@@ -143,7 +143,7 @@ final class ReportDefinitionValidator
                 $this->errors[] = "Filter references unknown field [{$field}].";
                 continue;
             }
-            if (! $source->field($field)?->filterable) {
+            if (! $source->fields()->get($field)?->filterable) {
                 $this->errors[] = "Field [{$field}] is not filterable.";
             }
 
@@ -165,6 +165,8 @@ final class ReportDefinitionValidator
             $field = $g['field'] ?? null;
             if (! $field || ! $source->fields()->has($field)) {
                 $this->errors[] = "Group references unknown field [".($field ?? 'null')."].";
+            } elseif ($source->fields()->get($field)->hidden) {
+                $this->errors[] = "Group references hidden field [{$field}].";
             }
         }
     }
@@ -181,7 +183,10 @@ final class ReportDefinitionValidator
                 $this->errors[] = "Aggregate references unknown field [".($field ?? 'null')."].";
                 continue;
             }
-            if (! $source->field($field)?->aggregatable) {
+            if ($source->fields()->get($field)->hidden) {
+                $this->errors[] = "Aggregate references hidden field [{$field}].";
+            }
+            if (! $source->fields()->get($field)?->aggregatable) {
                 $this->errors[] = "Field [{$field}] is not aggregatable.";
             }
             if ($func && ! in_array(strtolower((string) $func), Operators::aggregateFunctions(), true)) {
@@ -202,7 +207,7 @@ final class ReportDefinitionValidator
                 $this->errors[] = "Sort references unknown field [".($field ?? 'null')."].";
                 continue;
             }
-            if (! $source->field($field)?->sortable) {
+            if (! $source->fields()->get($field)?->sortable) {
                 $this->errors[] = "Field [{$field}] is not sortable.";
             }
             if (! in_array($direction, ['asc', 'desc'], true)) {
@@ -214,8 +219,10 @@ final class ReportDefinitionValidator
     protected function validateFormulas(ReportDefinition $d): void
     {
         $source = $this->sources->get($d->dataSource);
+        // Hidden fields are not formula inputs: a formula would just echo them back.
         $vars = array_merge(
-            $source->fields()->keys()->all(),
+            $source->fields()->reject(fn ($f) => $f->hidden)->keys()
+                ->flatMap(fn ($k) => array_unique([$k, str_replace('.', '_', $k)]))->all(),
             array_map(fn ($f) => $f['name'] ?? '', $d->formulas),
         );
 

@@ -4,9 +4,8 @@
 
 ## Requirements
 
-- PHP 8.2 or newer.
-- Laravel components 10, 11, 12, or 13.
-- Laravel 13 requires PHP 8.3 or newer.
+- PHP 8.2 or newer (Laravel 13 requires PHP 8.3+).
+- Laravel 12 or 13.
 - SQLite, MySQL, PostgreSQL, or another database supported by the configured Laravel connection.
 
 Optional render dependencies:
@@ -15,7 +14,7 @@ Optional render dependencies:
 - `maatwebsite/excel` for XLSX rendering.
 - `spatie/browsershot` can be used as an alternative PDF driver.
 
-The dynamic data-source bridge also expects the `ESolution\\DataSources\\Models\\DataSource` and `DataSourceParameter` models supplied by the related data-sources package when that integration is used.
+The dynamic data-source bridge is optional. It is enabled only when `elgibor-solution/laravel-form-builder` (which provides `ESolution\\DataSources\\Models\\DataSource`) is installed; otherwise the `sources/dynamic`, `sources/available`, `sources/connect` and `sources/{key}/disconnect` routes are not registered.
 
 ## Installation
 
@@ -138,16 +137,129 @@ $export = AdvancedReports::queueExport('sales', 'pdf');
 
 The manager also exposes `definition`, `resolveReport`, `authorize`, `sources`, `source`, `registerSource`, `fields`, and `listRegisteredSources`. The facade exposes the corresponding report operations shown above.
 
-## HTTP routes
+## HTTP routes and permissions
 
-When enabled, the API provides source listing/schema and dynamic-source endpoints, report CRUD, inline and persisted previews, report runs, synchronous exports, export lookup, and export downloads. Routes use the configured prefix and middleware.
+API routes use the prefix `api/advanced-reports` and the middleware `['api', 'auth:api']`
+(`advanced-reports.routes.api.middleware`). Web routes (disabled by default) use `['web', 'auth']`.
 
-Optional web routes provide:
+Permissions use the `Module.Resource.Action` format and are configurable under
+`advanced-reports.permissions`. With `elgibor-solution/laravel-authentication` they resolve through
+role permissions; otherwise define Gates with these names. Create them with:
 
-- `GET /advanced-reports/reports/{report}/preview`
-- `GET /advanced-reports/reports/{report}/download`
+```bash
+php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports.Create Reports.Reports.Edit \
+    Reports.Reports.Delete Reports.Reports.Run Reports.Reports.Export \
+    Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect Reports.Tenants.ViewAll \
+    Reports.Schedules.View Reports.Schedules.Create Reports.Schedules.Edit Reports.Schedules.Delete Reports.Schedules.Manage
+```
 
-Enable them with `ADVANCED_REPORTS_WEB_ROUTES=true` or the equivalent configuration value. Route authentication and authorization should be supplied by the application middleware and policy configuration.
+Keys missing from an older published config fall back to the package defaults.
+
+| Permission | Allows |
+|---|---|
+| `Reports.Reports.View` | View any report (show, run history, export status) |
+| `Reports.Reports.Create` | Create reports and use the designer's inline preview |
+| `Reports.Reports.Edit` | Edit any report |
+| `Reports.Reports.Delete` | Delete any report |
+| `Reports.Reports.Run` | Run / preview any report |
+| `Reports.Reports.Export` | Export any report and download its exports |
+| `Reports.Sources.View` | List sources and read source / designer schemas |
+| `Reports.Sources.Connect` | List available form-builder data sources and connect them |
+| `Reports.Sources.Disconnect` | Disconnect a dynamic source |
+| `Reports.Schedules.View` | List and show report schedules |
+| `Reports.Schedules.Create` | Create schedules (the creator must also be able to export the report) |
+| `Reports.Schedules.Edit` | Edit schedules |
+| `Reports.Schedules.Delete` | Delete schedules |
+| `Reports.Schedules.Manage` | Admin: see, edit and delete other users' schedules (edits/deletes are logged) |
+| `Reports.Tenants.ViewAll` | With tenant scoping on, lets a user without a tenant see all tenants' reports |
+
+Per-report rules (`ReportPolicy`) still apply on top: the creator may do everything with their own
+report, public reports can be viewed / run / exported by any authenticated user, and
+`advanced_report_permissions` rows grant an action on one report to a user or role (a `view` row also
+grants run and export). The global permissions above grant the action on every report.
+
+| Method | Path | Guard |
+|---|---|---|
+| GET | `sources` | `Reports.Sources.View` |
+| GET | `sources/dynamic` | `Reports.Sources.View` |
+| GET | `sources/available` | `Reports.Sources.Connect` |
+| POST | `sources/connect` | `Reports.Sources.Connect` |
+| DELETE | `sources/{key}/disconnect` | `Reports.Sources.Disconnect` |
+| GET | `sources/{source}/schema`, `sources/{source}/designer-schema` | `Reports.Sources.View` |
+| GET | `reports` | authenticated (lists public, own and shared reports) |
+| POST | `reports` | `Reports.Reports.Create` |
+| GET | `reports/{report}` | policy `view` |
+| PUT/PATCH | `reports/{report}` | policy `edit` |
+| DELETE | `reports/{report}` | policy `delete` |
+| POST | `reports/preview-inline` | `Reports.Reports.Create` |
+| POST | `reports/{report}/preview` | policy `run` |
+| GET | `reports/{report}/runs`, `runs/{run}` | policy `view` |
+| POST | `reports/{report}/run` | policy `run` |
+| POST | `reports/{report}/export` | policy `export` |
+| GET | `schedules`, `schedules/{schedule}` | `Reports.Schedules.View` |
+| POST | `schedules` | `Reports.Schedules.Create` + policy `export` on the report |
+| PUT/PATCH | `schedules/{schedule}` | `Reports.Schedules.Edit` |
+| DELETE | `schedules/{schedule}` | `Reports.Schedules.Delete` |
+| GET | `exports/{export}` | policy `view` |
+| GET | `exports/{export}/download` | policy `export` |
+| GET (web) | `reports/{report}/preview`, `reports/{report}/download` | policy `run` / `export` |
+
+`{report}` is the report UUID. Policy checks honour `advanced-reports.security.enforce_permissions`.
+
+## Security notes
+
+- Reports read only from registered sources; field, filter, sort and group identifiers come from the
+  source's declared fields. Custom SQL of form-builder data sources receives parameters as bindings.
+- Preview, run and export of a dynamic (form-builder) source first pass the request through that data
+  source's own `middlewares`, so the report API cannot bypass its access rules.
+- Previews return only declared columns and formulas, never hidden fields.
+- Conditional-formatting styles are reduced to an allow-list of CSS properties and plain values
+  (no `url()`, `expression()`, `@import`, `javascript:`) and escaped; drilldown URLs must be http(s)
+  or same-origin paths.
+- Formulas run in Symfony ExpressionLanguage without `constant()`/`enum()`; `matches`, `..`, `**` and
+  member access (`a.b`, `a.b()`) are rejected, and formulas are capped at 500 characters. Formulas,
+  groups and aggregates cannot use hidden fields; result rows only ever contain non-hidden fields. `now()`/`date()` return ISO-8601 strings.
+- Preview failures return `Preview failed.` plus an `error_id` that matches the logged exception;
+  details are included only when `app.debug` is on.
+- Grouping happens in PHP memory and is capped by `advanced-reports.performance.max_group_rows`
+  (default 50,000 rows).
+- The dynamic-source tenant is taken from the authenticated user, never from request input.
+- Form-builder custom SQL binds only parameters the data source declares. Placeholders listed in
+  `security.server_parameters` (default `tenant_id` => current tenant, `user_id` => current user)
+  always get the server value.
+- Tenant scoping is on by default (`enforce_tenant_scope`): reports, runs and exports, public ones
+  included, are limited to the current tenant (binding `advanced-reports.tenant`, `tenant_resolver`,
+  or the user's `tenant_column`). Fail closed: an authenticated user without a tenant sees nothing
+  unless granted `Reports.Tenants.ViewAll`. Console/queue work without a user is unscoped.
+
+## Scheduling
+
+`advanced-reports:run-schedules` queues every due schedule. The package adds it to Laravel's
+scheduler (every minute, `withoutOverlapping()->onOneServer()`), so the app only needs the usual
+`* * * * * php artisan schedule:run` cron. Disable with `ADVANCED_REPORTS_SCHEDULES_ENABLED=false`
+or change the frequency with `ADVANCED_REPORTS_SCHEDULES_CRON`.
+
+- Cron expressions are evaluated in the schedule's `timezone` (default `app.timezone`).
+- Each due slot is claimed atomically (only one runner queues it) and the job holds a per-schedule
+  cache lock (`schedules.lock_seconds`), so a schedule never runs twice in parallel across servers.
+  Use a cache store that supports locks (redis, database, memcached, dynamodb).
+- The job runs as the schedule owner (the user who created it) inside the schedule's tenant. The owner
+  must still hold `Reports.Reports.Export` and be allowed to export the report (policy); otherwise the
+  run is skipped and marked `failed`.
+- The export is stored like a queued export (`advanced_report_exports`) and delivered to the
+  schedule's `recipients` (emails; invalid entries are ignored) via `schedules.notification`
+  (default `ScheduledReportNotification`, mail with the file attached) on `schedules.channels`.
+- Each run records `last_run_at`, `next_run_at`, `last_status` (`queued` / `completed` / `failed`),
+  `last_error_id` (matches the logged exception) and `last_export_id`. Runs are not retried.
+
+Users only see and change their own schedules; `Reports.Schedules.Manage` grants access to all.
+Changing `recipients` or `parameters` requires that the owner can still export the report, and
+manager edits/deletes of another user's schedule are written to the log. A run that finds the
+schedule locked by another worker is recorded as `skipped`.
+
+Schedule API body (`POST schedules`): `report` (report UUID), `name`, `cron_expression`, optional
+`timezone`, `format` (`csv`, `pdf`, `xlsx`, `json`, `html`), `parameters`, `recipients` (emails),
+`is_active`.
 
 ## Customization
 
@@ -159,6 +271,7 @@ The service provider publishes `resources/views/vendor/advanced-reports` for cus
 php artisan advanced-reports:install
 php artisan make:report-source SalesOrderReportSource
 php artisan advanced-reports:cleanup-runs --dry-run
+php artisan advanced-reports:run-schedules
 ```
 
 `advanced-reports:cleanup-runs` removes old runs and expired export records/files according to configuration, or reports what it would remove with `--dry-run`.
@@ -166,11 +279,44 @@ php artisan advanced-reports:cleanup-runs --dry-run
 ## Testing
 
 ```bash
-composer validate
+composer validate --strict
 composer test
 ```
 
-The test suite uses Orchestra Testbench and an in-memory SQLite database. PHPUnit is configured to run both `tests/Unit` and `tests/Feature`.
+The test suite uses Pest on Orchestra Testbench with an in-memory SQLite database.
+
+## Upgrading
+
+### To 2.0
+
+- Requires Laravel 12 or 13 (10/11 dropped).
+- API routes now default to `['api', 'auth:api']` and web routes to `['web', 'auth']`. Set
+  `advanced-reports.routes.*.middleware` if your app uses another guard (e.g. `auth:sanctum`).
+- Source endpoints, report creation and inline preview require the permissions listed above. Create
+  them with `authentication:sync-permissions` (or define Gates) and assign them to roles.
+- `ReportPolicy` changed: creators may run/export their own reports, public reports are runnable and
+  exportable by authenticated users, and global permissions apply to any report.
+  `AdvancedReportsManager::run()` now checks the `run` ability (was `view`); export downloads check
+  `export` (was `view`).
+- Preview responses return `row_count` / `truncated` at the top level (also still under `metadata`)
+  and contain only declared columns and formulas.
+- Tenant scoping is enabled by default and fails closed: tenant-less users need
+  `Reports.Tenants.ViewAll` (e.g. super-admins); set `ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE=false` for the old
+  behaviour. Custom SQL placeholders `:tenant_id` / `:user_id` are server-filled; other placeholders
+  must be declared data-source parameters.
+- Formulas, groups and aggregates referencing hidden fields fail validation; result rows contain only
+  non-hidden source fields.
+- Formulas using `constant()`, `enum()`, `matches`, `..`, `**` or member access now fail validation; `now()` and
+  `date()` return ISO-8601 strings instead of Carbon objects.
+- Preview error responses are `{message, error_id}` (plus `detail` in debug) instead of the raw error.
+- Conditional-formatting styles outside the CSS allow-list are dropped. Drilldown `url` targets must
+  be http(s) or start with `/`; parameter values substituted into them are URL-encoded.
+- Run the new migration (`advanced_report_schedules` gets `timezone`, `last_status`, `last_error_id`,
+  `last_export_id`). Active schedules start running once deployed; deactivate any you do not want.
+  `ReportSchedule::markRan()` was removed.
+- The form-builder bridge is optional; `sources/connect` ignores a `tenant_id` input.
+- `ReportSource::field($key)` (lookup) was removed; it collided with the `field()` builder helper.
+  Use `$source->fields()->get($key)`.
 
 ## License
 

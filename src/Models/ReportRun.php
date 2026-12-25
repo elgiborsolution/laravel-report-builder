@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReportRun extends BaseModel
 {
+    protected $table = 'advanced_report_runs';
+
     use HasUuid;
     use BelongsToTenant;
 

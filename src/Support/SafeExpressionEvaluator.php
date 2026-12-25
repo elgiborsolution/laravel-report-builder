@@ -6,6 +6,9 @@ namespace ElgiborSolution\AdvancedReports\Support;
 
 use ElgiborSolution\AdvancedReports\Contracts\ExpressionEvaluator;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+use Symfony\Component\ExpressionLanguage\Lexer;
+use Symfony\Component\ExpressionLanguage\SyntaxError;
+use Symfony\Component\ExpressionLanguage\Token;
 
 /**
  * Safe expression evaluator built on Symfony ExpressionLanguage. NEVER uses
@@ -17,6 +20,8 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
  */
 final class SafeExpressionEvaluator implements ExpressionEvaluator
 {
+    private const MAX_LENGTH = 500;
+
     protected ExpressionLanguage $language;
 
     /** @var array<string,callable> */
@@ -24,7 +29,11 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
 
     public function __construct()
     {
-        $this->language = new ExpressionLanguage();
+        // Skip Symfony's built-ins: constant()/enum() read arbitrary PHP constants.
+        $this->language = new class extends ExpressionLanguage
+        {
+            protected function registerFunctions(): void {}
+        };
         $this->registerSafeFunctions();
     }
 
@@ -34,6 +43,8 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
         $context = $this->flattenKeys($context);
 
         try {
+            $this->guard($expression);
+
             return $this->language->evaluate($expression, $context);
         } catch (\Throwable $e) {
             throw new \RuntimeException("Failed to evaluate formula [{$expression}]: ".$e->getMessage(), previous: $e);
@@ -47,6 +58,7 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
 
         // 1) Syntax check
         try {
+            $this->guard($expression);
             $parsed = $this->language->parse($expression, array_merge($knownVariables, ['date', 'now', 'sum', 'avg', 'min', 'max', 'round', 'abs', 'int', 'float', 'string']));
         } catch (\Throwable $e) {
             $errors[] = 'Syntax error: '.$e->getMessage();
@@ -63,8 +75,9 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
     {
         // The ExpressionLanguage ships with arithmetic/logic; we add helpers.
         foreach ([
-            'now' => fn () => \Carbon\Carbon::now(),
-            'date' => fn ($v) => \Carbon\Carbon::parse($v),
+            // Scalars only: Carbon objects would expose their methods to formulas.
+            'now' => fn () => \Carbon\Carbon::now()->toIso8601String(),
+            'date' => fn ($v) => \Carbon\Carbon::parse($v)->toIso8601String(),
             'round' => fn (...$args) => round(...$args),
             'abs' => fn ($v) => abs($v),
             'int' => fn ($v) => (int) $v,
@@ -84,6 +97,32 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
     }
 
     /**
+     * Reject what we don't support: `matches` runs a user-supplied regex
+     * (ReDoS), `..` builds ranges (1..1e9 exhausts memory), `**` makes huge
+     * numbers; member access could call methods on objects.
+     */
+    protected function guard(string $expression): void
+    {
+        if (strlen($expression) > self::MAX_LENGTH) {
+            throw new SyntaxError('Formula is longer than '.self::MAX_LENGTH.' characters.');
+        }
+
+        $stream = (new Lexer())->tokenize($expression);
+        while (! $stream->isEOF()) {
+            foreach (['matches', '..', '**'] as $operator) {
+                if ($stream->current->test(Token::OPERATOR_TYPE, $operator)) {
+                    throw new SyntaxError("The \"{$operator}\" operator is not allowed in report formulas.");
+                }
+            }
+            // "." / "?." only lex as punctuation for member access (numbers lex whole).
+            if ($stream->current->test(Token::PUNCTUATION_TYPE, '.') || $stream->current->test(Token::PUNCTUATION_TYPE, '?.')) {
+                throw new SyntaxError('Method calls and property access are not allowed in report formulas.');
+            }
+            $stream->next();
+        }
+    }
+
+    /**
      * Replace PHP-style operators with ExpressionLanguage equivalents if
      * needed and trim stray whitespace.
      */
@@ -97,6 +136,12 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
     {
         $flat = [];
         foreach ($context as $key => $value) {
+            // Objects never reach the expression: dates become ISO strings, others are dropped.
+            if ($value instanceof \DateTimeInterface) {
+                $value = \Carbon\Carbon::instance($value)->toIso8601String();
+            } elseif (is_object($value)) {
+                continue;
+            }
             $flat[str_replace('.', '_', (string) $key)] = $value;
         }
 

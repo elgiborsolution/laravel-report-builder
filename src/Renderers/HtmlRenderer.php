@@ -77,7 +77,7 @@ final class HtmlRenderer implements ReportRenderer
         $rows = $result->rows->all();
         $columns = $result->columns;
 
-        return array_map(function (array $row) use ($columns) {
+        return array_map(function (array $row) use ($columns, $result) {
             foreach ($columns as $col) {
                 $field = $col['field'] ?? $col['name'] ?? null;
                 $format = $col['format'] ?? $col['type'] ?? null;

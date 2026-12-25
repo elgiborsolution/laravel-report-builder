@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Facades;
 
+use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use Illuminate\Support\Facades\Facade;
 
 /**

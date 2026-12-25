@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
+use ElgiborSolution\AdvancedReports\Bridge\SourceMiddleware;
 use ElgiborSolution\AdvancedReports\Http\Requests\RunReportRequest;
 use ElgiborSolution\AdvancedReports\Http\Resources\ReportRunResource;
 use ElgiborSolution\AdvancedReports\Models\Report;
@@ -14,7 +15,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ReportRunController
 {
-    public function __construct(protected AdvancedReportsManager $manager) {}
+    public function __construct(
+        protected AdvancedReportsManager $manager,
+        protected SourceMiddleware $sourceMiddleware,
+    ) {}
 
     /**
      * List runs for a report.
@@ -37,6 +41,11 @@ class ReportRunController
      *  - default -> ReportResult metadata + run record
      */
     public function run(RunReportRequest $request, Report $report): Response
+    {
+        return $this->sourceMiddleware->handle($request, $report->sourceKey(), fn () => $this->doRun($request, $report));
+    }
+
+    private function doRun(RunReportRequest $request, Report $report): Response
     {
         $parameters = (array) $request->validated('parameters', []);
         $format = $request->validated('format');

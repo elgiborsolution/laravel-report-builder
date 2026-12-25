@@ -50,15 +50,16 @@ class ExportReportJob implements ShouldQueue
 
         try {
             $manager = $container->make(AdvancedReportsManager::class);
-            $result = $manager->run($report, $this->parameters);
+            // Authorized when queued (AdvancedReportsManager::queueExport); no user in the worker.
+            $result = $manager->execute($report, $this->parameters);
 
             $format = $this->export->format;
-            $disk = $this->options['disk'] ?? config('advanced-reports.export.disk');
+            $disk = $this->options['disk'] ?? config('advanced-reports.export.disk') ?? config('filesystems.default');
             $path = $this->options['path'] ?? config('advanced-reports.export.path');
             $filename = $this->buildFilename($report, $format);
 
             $fullPath = rtrim($path, '/').'/'.$filename;
-            $rendered = $manager->render($report, $format, $this->parameters);
+            $rendered = $manager->engine()->render($result, $format);
 
             $storage = Storage::disk($disk);
 

@@ -16,7 +16,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'database' => [
-        'connection' => env('ADVANCED_REPORTS_DB_CONNECTION', config('database.default')),
+        'connection' => env('ADVANCED_REPORTS_DB_CONNECTION'), // null = app default
         'table_prefix' => 'advanced_report_',
     ],
 
@@ -31,9 +31,43 @@ return [
     'security' => [
         'require_source_registration' => true,
         'enforce_permissions' => (bool) env('ADVANCED_REPORTS_ENFORCE_PERMISSIONS', true),
-        'enforce_tenant_scope' => (bool) env('ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE', false),
+        // Scopes reports/runs/exports to the current tenant (binding `advanced-reports.tenant`,
+        // `tenant_resolver`, or the authenticated user's tenant column). No tenant = no filter.
+        'enforce_tenant_scope' => (bool) env('ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE', true),
         'tenant_column' => env('ADVANCED_REPORTS_TENANT_COLUMN', 'tenant_id'),
         'tenant_resolver' => env('ADVANCED_REPORTS_TENANT_RESOLVER', null),
+        // Custom-SQL placeholders of form-builder data sources that always take a
+        // server value and can never be set by request/definition parameters.
+        'server_parameters' => ['tenant_id' => 'tenant', 'user_id' => 'user'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permissions (Module.Resource.Action)
+    |--------------------------------------------------------------------------
+    | Ability names checked via Laravel's Gate. With elgibor-solution/laravel-authentication
+    | they resolve through role permissions; otherwise define matching Gates.
+    | Per-report access (owner, public flag, report permission rows) is still
+    | decided by ReportPolicy; these abilities grant the action on ANY report.
+    */
+    'permissions' => [
+        'reports.view' => 'Reports.Reports.View',
+        'reports.create' => 'Reports.Reports.Create',
+        'reports.edit' => 'Reports.Reports.Edit',
+        'reports.delete' => 'Reports.Reports.Delete',
+        'reports.run' => 'Reports.Reports.Run',
+        'reports.export' => 'Reports.Reports.Export',
+        'sources.view' => 'Reports.Sources.View',
+        'sources.connect' => 'Reports.Sources.Connect',
+        'sources.disconnect' => 'Reports.Sources.Disconnect',
+        'schedules.view' => 'Reports.Schedules.View',
+        'schedules.create' => 'Reports.Schedules.Create',
+        'schedules.edit' => 'Reports.Schedules.Edit',
+        'schedules.delete' => 'Reports.Schedules.Delete',
+        // Admin: view/edit/delete other users' schedules (edits are audited in the log).
+        'schedules.manage' => 'Reports.Schedules.Manage',
+        // With tenant scoping on, users without a tenant see nothing unless granted this.
+        'tenants.view_all' => 'Reports.Tenants.ViewAll',
     ],
 
     /*
@@ -73,11 +107,11 @@ return [
         'default_format' => 'pdf',
         'queue' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_QUEUE_EXPORTS', false),
-            'connection' => env('ADVANCED_REPORTS_QUEUE_CONNECTION', config('queue.default')),
+            'connection' => env('ADVANCED_REPORTS_QUEUE_CONNECTION'), // null = queue.default
             'queue' => env('ADVANCED_REPORTS_QUEUE_NAME', 'default'),
         ],
         'chunk_size' => (int) env('ADVANCED_REPORTS_EXPORT_CHUNK_SIZE', 1000),
-        'disk' => env('ADVANCED_REPORTS_EXPORT_DISK', config('filesystems.default')),
+        'disk' => env('ADVANCED_REPORTS_EXPORT_DISK'), // null = filesystems.default (resolved at use time)
         'path' => env('ADVANCED_REPORTS_EXPORT_PATH', 'advanced-reports/exports'),
         'retention_days' => (int) env('ADVANCED_REPORTS_EXPORT_RETENTION_DAYS', 7),
     ],
@@ -90,13 +124,36 @@ return [
     'performance' => [
         'use_lazy_collections' => (bool) env('ADVANCED_REPORTS_LAZY_COLLECTIONS', true),
         'max_rows_sync' => (int) env('ADVANCED_REPORTS_MAX_ROWS_SYNC', 10000),
+        // Grouping sorts rows in PHP memory; larger results fail with a clear error.
+        'max_group_rows' => (int) env('ADVANCED_REPORTS_MAX_GROUP_ROWS', 50000),
         'row_limit' => (int) env('ADVANCED_REPORTS_ROW_LIMIT', 0), // 0 = no limit
         'cache' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_CACHE', false),
-            'store' => env('ADVANCED_REPORTS_CACHE_STORE', config('cache.default')),
+            'store' => env('ADVANCED_REPORTS_CACHE_STORE'), // null = cache.default
             'prefix' => 'advanced-reports:',
             'ttl' => (int) env('ADVANCED_REPORTS_CACHE_TTL', 300), // seconds
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Schedules
+    |--------------------------------------------------------------------------
+    | `advanced-reports:run-schedules` queues due schedules; it is added to the
+    | Laravel scheduler automatically (needs `schedule:run` cron) unless disabled.
+    | Runs act as the schedule owner and deliver via `notification` on `channels`
+    | to the schedule's email recipients.
+    */
+    'schedules' => [
+        'enabled' => (bool) env('ADVANCED_REPORTS_SCHEDULES_ENABLED', true),
+        'cron' => env('ADVANCED_REPORTS_SCHEDULES_CRON', '* * * * *'),
+        'lock_seconds' => (int) env('ADVANCED_REPORTS_SCHEDULES_LOCK_SECONDS', 3600),
+        'queue' => [
+            'connection' => env('ADVANCED_REPORTS_SCHEDULES_QUEUE_CONNECTION'),
+            'queue' => env('ADVANCED_REPORTS_SCHEDULES_QUEUE', 'default'),
+        ],
+        'notification' => \ElgiborSolution\AdvancedReports\Schedules\ScheduledReportNotification::class,
+        'channels' => ['mail'],
     ],
 
     /*
@@ -122,12 +179,12 @@ return [
         'api' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_API_ROUTES', true),
             'prefix' => env('ADVANCED_REPORTS_API_PREFIX', 'api/advanced-reports'),
-            'middleware' => ['api'],
+            'middleware' => ['api', 'auth:api'],
         ],
         'web' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_WEB_ROUTES', false),
             'prefix' => env('ADVANCED_REPORTS_WEB_PREFIX', 'advanced-reports'),
-            'middleware' => ['web'],
+            'middleware' => ['web', 'auth'],
         ],
     ],
 

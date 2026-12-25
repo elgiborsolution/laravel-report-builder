@@ -6,6 +6,8 @@ namespace ElgiborSolution\AdvancedReports\Models;
 
 use ElgiborSolution\AdvancedReports\Models\Concerns\BelongsToTenant;
 use ElgiborSolution\AdvancedReports\Models\Concerns\HasUuid;
+use Carbon\Carbon;
+use Cron\CronExpression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReportSchedule extends BaseModel
 {
+    protected $table = 'advanced_report_schedules';
+
     use HasUuid;
     use BelongsToTenant;
 
@@ -50,18 +54,45 @@ class ReportSchedule extends BaseModel
         );
     }
 
+    public const STATUS_QUEUED = 'queued';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_FAILED = 'failed';
+    public const STATUS_SKIPPED = 'skipped';
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function markRan(): self
+    /** Active schedules whose next run is due, or never computed yet. */
+    public function scopeDue(Builder $query, ?\DateTimeInterface $now = null): Builder
     {
-        $this->last_run_at = now();
-        $this->next_run_at = \Cron\CronExpression::factory($this->cron_expression)
-            ->getNextRunDate();
-        $this->save();
+        return $query->active()->where(fn (Builder $q) => $q
+            ->whereNull('next_run_at')
+            ->orWhere('next_run_at', '<=', $now ?? now()));
+    }
 
-        return $this;
+    public function timezoneName(): string
+    {
+        return $this->timezone ?: (string) config('app.timezone', 'UTC');
+    }
+
+    /** Next run strictly after $from, evaluated in the schedule's timezone, returned in app time. */
+    public function nextRunAfter(\DateTimeInterface $from): Carbon
+    {
+        $next = (new CronExpression($this->cron_expression))
+            ->getNextRunDate(Carbon::instance($from)->setTimezone($this->timezoneName()), 0, false, $this->timezoneName());
+
+        return Carbon::instance($next)->setTimezone((string) config('app.timezone', 'UTC'));
+    }
+
+    /** Due now? A never-run schedule is due when its cron matches the current minute. */
+    public function isDue(?\DateTimeInterface $now = null): bool
+    {
+        $now = Carbon::instance($now ?? now());
+
+        return $this->next_run_at !== null
+            ? $this->next_run_at->lte($now)
+            : (new CronExpression($this->cron_expression))->isDue($now->copy()->setTimezone($this->timezoneName()), $this->timezoneName());
     }
 }
