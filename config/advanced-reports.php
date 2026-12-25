@@ -38,6 +38,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Permissions (Module.Resource.Action)
+    |--------------------------------------------------------------------------
+    | Ability names checked via Laravel's Gate. With elgibor-solution/laravel-authentication
+    | they resolve through role permissions; otherwise define matching Gates.
+    | Per-report access (owner, public flag, report permission rows) is still
+    | decided by ReportPolicy; these abilities grant the action on ANY report.
+    */
+    'permissions' => [
+        'reports.view' => 'Reports.Reports.View',
+        'reports.create' => 'Reports.Reports.Create',
+        'reports.edit' => 'Reports.Reports.Edit',
+        'reports.delete' => 'Reports.Reports.Delete',
+        'reports.run' => 'Reports.Reports.Run',
+        'reports.export' => 'Reports.Reports.Export',
+        'sources.view' => 'Reports.Sources.View',
+        'sources.connect' => 'Reports.Sources.Connect',
+        'sources.disconnect' => 'Reports.Sources.Disconnect',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Renderers
     |--------------------------------------------------------------------------
     */
@@ -90,6 +111,8 @@ return [
     'performance' => [
         'use_lazy_collections' => (bool) env('ADVANCED_REPORTS_LAZY_COLLECTIONS', true),
         'max_rows_sync' => (int) env('ADVANCED_REPORTS_MAX_ROWS_SYNC', 10000),
+        // Grouping sorts rows in PHP memory; larger results fail with a clear error.
+        'max_group_rows' => (int) env('ADVANCED_REPORTS_MAX_GROUP_ROWS', 50000),
         'row_limit' => (int) env('ADVANCED_REPORTS_ROW_LIMIT', 0), // 0 = no limit
         'cache' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_CACHE', false),
@@ -122,12 +145,12 @@ return [
         'api' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_API_ROUTES', true),
             'prefix' => env('ADVANCED_REPORTS_API_PREFIX', 'api/advanced-reports'),
-            'middleware' => ['api'],
+            'middleware' => ['api', 'auth:api'],
         ],
         'web' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_WEB_ROUTES', false),
             'prefix' => env('ADVANCED_REPORTS_WEB_PREFIX', 'advanced-reports'),
-            'middleware' => ['web'],
+            'middleware' => ['web', 'auth'],
         ],
     ],
 

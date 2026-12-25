@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
  * Useful for the HTML preview UI.
  */
 
-$middleware = config('advanced-reports.routes.web.middleware', ['web']);
+$middleware = config('advanced-reports.routes.web.middleware', ['web', 'auth']);
 $prefix = config('advanced-reports.routes.web.prefix', 'advanced-reports');
 
 Route::prefix($prefix)

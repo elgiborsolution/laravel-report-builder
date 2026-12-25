@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Report extends BaseModel
 {
+    protected $table = 'advanced_reports';
+
     use HasUuid;
     use BelongsToTenant;
     use SoftDeletes;
@@ -43,6 +45,12 @@ class Report extends BaseModel
     | Scopes
     |--------------------------------------------------------------------------
     */
+
+    /** Source key the engine will read from (definition wins over the column). */
+    public function sourceKey(): string
+    {
+        return (string) (($this->definition['data_source'] ?? null) ?: $this->data_source);
+    }
 
     public function scopeActive(Builder $query): Builder
     {

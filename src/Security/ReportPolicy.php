@@ -7,16 +7,18 @@ namespace ElgiborSolution\AdvancedReports\Security;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportPermission;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Laravel Gate policy for Report model.
  *
- * Rules:
- *  - view:   public reports or reports with explicit user/role permission.
- *  - edit:   creator or explicit permission.
- *  - run:    view + run permission.
- *  - export:  view + export permission.
- *  - delete: creator or explicit delete permission.
+ * A user may perform an action on a report when ANY of these hold:
+ *  - the global permission for the action (config `advanced-reports.permissions`,
+ *    e.g. Reports.Reports.Export) is granted through the Gate;
+ *  - they created the report (all actions);
+ *  - the report is public (view / run / export);
+ *  - an explicit report permission row grants the action (a `view` row also
+ *    grants run and export).
  */
 class ReportPolicy
 {
@@ -24,53 +26,58 @@ class ReportPolicy
 
     public function view(?object $user, Report $report): bool
     {
-        if ($report->is_public) {
-            return true;
-        }
-
-        if ($report->created_by && $user?->getAuthIdentifier() == $report->created_by) {
-            return true;
-        }
-
-        return $this->hasPermission($user, $report, ReportPermission::PERMISSION_VIEW);
+        return $report->is_public
+            || $this->isOwner($user, $report)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_VIEW)
+            || $this->granted($user, 'reports.view');
     }
 
     public function edit(?object $user, Report $report): bool
     {
-        if ($report->created_by && $user?->getAuthIdentifier() == $report->created_by) {
-            return true;
-        }
-
-        return $this->hasPermission($user, $report, ReportPermission::PERMISSION_EDIT);
+        return $this->isOwner($user, $report)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_EDIT)
+            || $this->granted($user, 'reports.edit');
     }
 
     public function run(?object $user, Report $report): bool
     {
-        if (! $this->view($user, $report)) {
-            return false;
-        }
-
-        return $this->hasPermission($user, $report, ReportPermission::PERMISSION_RUN)
-            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_VIEW);
+        return $report->is_public
+            || $this->isOwner($user, $report)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_RUN)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_VIEW)
+            || $this->granted($user, 'reports.run');
     }
 
     public function export(?object $user, Report $report): bool
     {
-        if (! $this->view($user, $report)) {
-            return false;
-        }
-
-        return $this->hasPermission($user, $report, ReportPermission::PERMISSION_EXPORT)
-            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_VIEW);
+        return $report->is_public
+            || $this->isOwner($user, $report)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_EXPORT)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_VIEW)
+            || $this->granted($user, 'reports.export');
     }
 
     public function delete(?object $user, Report $report): bool
     {
-        if ($report->created_by && $user?->getAuthIdentifier() == $report->created_by) {
-            return true;
-        }
+        return $this->isOwner($user, $report)
+            || $this->hasPermission($user, $report, ReportPermission::PERMISSION_DELETE)
+            || $this->granted($user, 'reports.delete');
+    }
 
-        return $this->hasPermission($user, $report, ReportPermission::PERMISSION_DELETE);
+    protected function isOwner(?object $user, Report $report): bool
+    {
+        return $user !== null && $report->created_by !== null
+            && (string) $user->getAuthIdentifier() === (string) $report->created_by;
+    }
+
+    /** Global Module.Resource.Action permission, e.g. Reports.Reports.Edit. */
+    protected function granted(?object $user, string $key): bool
+    {
+        $ability = config('advanced-reports.permissions')[$key] ?? null;
+
+        return $user instanceof \Illuminate\Contracts\Auth\Authenticatable
+            && is_string($ability)
+            && Gate::forUser($user)->allows($ability);
     }
 
     protected function hasPermission(?object $user, Report $report, string $permission): bool

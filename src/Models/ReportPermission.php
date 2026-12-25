@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReportPermission extends BaseModel
 {
+    protected $table = 'advanced_report_permissions';
+
     public const PERMISSION_VIEW = 'view';
     public const PERMISSION_EDIT = 'edit';
     public const PERMISSION_RUN = 'run';

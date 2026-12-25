@@ -121,7 +121,7 @@ final class ReportDefinitionValidator
             }
 
             // Hidden fields may not be displayed directly in a column.
-            if ($source->field($field)?->hidden) {
+            if ($source->fields()->get($field)?->hidden) {
                 $this->errors[] = "Column [{$field}] references a hidden field and cannot be displayed.";
             }
         }
@@ -143,7 +143,7 @@ final class ReportDefinitionValidator
                 $this->errors[] = "Filter references unknown field [{$field}].";
                 continue;
             }
-            if (! $source->field($field)?->filterable) {
+            if (! $source->fields()->get($field)?->filterable) {
                 $this->errors[] = "Field [{$field}] is not filterable.";
             }
 
@@ -181,7 +181,7 @@ final class ReportDefinitionValidator
                 $this->errors[] = "Aggregate references unknown field [".($field ?? 'null')."].";
                 continue;
             }
-            if (! $source->field($field)?->aggregatable) {
+            if (! $source->fields()->get($field)?->aggregatable) {
                 $this->errors[] = "Field [{$field}] is not aggregatable.";
             }
             if ($func && ! in_array(strtolower((string) $func), Operators::aggregateFunctions(), true)) {
@@ -202,7 +202,7 @@ final class ReportDefinitionValidator
                 $this->errors[] = "Sort references unknown field [".($field ?? 'null')."].";
                 continue;
             }
-            if (! $source->field($field)?->sortable) {
+            if (! $source->fields()->get($field)?->sortable) {
                 $this->errors[] = "Field [{$field}] is not sortable.";
             }
             if (! in_array($direction, ['asc', 'desc'], true)) {

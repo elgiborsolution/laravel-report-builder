@@ -57,11 +57,16 @@ final class ReportUrlGenerator
         }
     }
 
-    protected function absoluteUrl(string $template, array $parameters): string
+    protected function absoluteUrl(string $template, array $parameters): ?string
     {
+        // Only http(s) or same-origin paths: blocks javascript:/data: drilldown targets.
+        if (! preg_match('#^(https?://|/(?!/))#i', $template)) {
+            return null;
+        }
+
         $resolved = $template;
         foreach ($parameters as $key => $value) {
-            $resolved = str_replace('{'.$key.'}', (string) $value, $resolved);
+            $resolved = str_replace('{'.$key.'}', rawurlencode((string) $value), $resolved);
         }
 
         return $resolved;

@@ -149,6 +149,11 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
      */
     protected function bootDynamicSources(): void
     {
+        // The bridge is optional: it needs elgibor-solution/laravel-form-builder.
+        if (! class_exists(\ESolution\DataSources\Models\DataSource::class)) {
+            return;
+        }
+
         try {
             /** @var \ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge $bridge */
             $bridge = $this->app->make(\ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge::class);

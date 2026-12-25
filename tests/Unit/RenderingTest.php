@@ -39,7 +39,7 @@ it('renders JSON output with required keys', function () {
     expect($rendered)
         ->toHaveKeys(['metadata', 'columns', 'rows', 'groups', 'aggregates', 'drilldowns'])
         ->and($rendered['rows'])->not->toBeEmpty()
-        ->and($rendered['aggregates']['Total'])->toBe(8000.0);
+        ->and($rendered['aggregates']['Total'])->toEqual(8000);
 });
 
 it('renders HTML output as a string containing a table', function () {

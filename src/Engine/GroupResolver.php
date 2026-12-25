@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Engine;
 
+use ElgiborSolution\AdvancedReports\Exceptions\AdvancedReportException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
 
@@ -29,6 +30,17 @@ final class GroupResolver
         }
 
         $keys = array_map(fn ($g) => $g['field'], $groups);
+
+        // Grouping sorts in PHP memory, so cap the row count instead of exhausting memory.
+        $max = (int) config('advanced-reports.performance.max_group_rows', 50000);
+        if ($max > 0) {
+            $rows = $rows instanceof LazyCollection ? $rows->take($max + 1)->collect() : $rows;
+            if ($rows->count() > $max) {
+                throw new AdvancedReportException(
+                    "Report has more than {$max} rows to group. Add filters to narrow it, or raise advanced-reports.performance.max_group_rows."
+                );
+            }
+        }
 
         $sorted = $rows->sortBy(function ($row) use ($keys) {
             return array_map(fn ($k) => data_get($row, $k), $keys);

@@ -6,6 +6,9 @@ namespace ElgiborSolution\AdvancedReports\Support;
 
 use ElgiborSolution\AdvancedReports\Contracts\ExpressionEvaluator;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+use Symfony\Component\ExpressionLanguage\Lexer;
+use Symfony\Component\ExpressionLanguage\SyntaxError;
+use Symfony\Component\ExpressionLanguage\Token;
 
 /**
  * Safe expression evaluator built on Symfony ExpressionLanguage. NEVER uses
@@ -24,7 +27,11 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
 
     public function __construct()
     {
-        $this->language = new ExpressionLanguage();
+        // Skip Symfony's built-ins: constant()/enum() read arbitrary PHP constants.
+        $this->language = new class extends ExpressionLanguage
+        {
+            protected function registerFunctions(): void {}
+        };
         $this->registerSafeFunctions();
     }
 
@@ -34,6 +41,8 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
         $context = $this->flattenKeys($context);
 
         try {
+            $this->guard($expression);
+
             return $this->language->evaluate($expression, $context);
         } catch (\Throwable $e) {
             throw new \RuntimeException("Failed to evaluate formula [{$expression}]: ".$e->getMessage(), previous: $e);
@@ -47,6 +56,7 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
 
         // 1) Syntax check
         try {
+            $this->guard($expression);
             $parsed = $this->language->parse($expression, array_merge($knownVariables, ['date', 'now', 'sum', 'avg', 'min', 'max', 'round', 'abs', 'int', 'float', 'string']));
         } catch (\Throwable $e) {
             $errors[] = 'Syntax error: '.$e->getMessage();
@@ -80,6 +90,21 @@ final class SafeExpressionEvaluator implements ExpressionEvaluator
                 fn (ExpressionLanguage $el, ...$args) => null,
                 static fn (array $vars, ...$args) => $callback(...$args)
             );
+        }
+    }
+
+    /**
+     * Reject operators we don't support: `matches` runs a user-supplied regex
+     * (ReDoS risk on every row).
+     */
+    protected function guard(string $expression): void
+    {
+        $stream = (new Lexer())->tokenize($expression);
+        while (! $stream->isEOF()) {
+            if ($stream->current->test(Token::OPERATOR_TYPE, 'matches')) {
+                throw new SyntaxError('The "matches" operator is not allowed in report formulas.');
+            }
+            $stream->next();
         }
     }
 

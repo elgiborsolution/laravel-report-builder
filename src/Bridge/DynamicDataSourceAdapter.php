@@ -119,9 +119,9 @@ final class DynamicDataSourceAdapter implements ReportSourceContract
     public function query(array $parameters = []): Builder
     {
         if ($this->dataSource->use_custom_query && $this->dataSource->custom_query) {
-            $query = $this->substituteParameters($this->dataSource->custom_query, $parameters);
+            [$sql, $bindings] = $this->bindParameters($this->dataSource->custom_query, $parameters);
 
-            return DB::query()->fromSub($query, 'dynamic_source');
+            return DB::query()->fromRaw('('.$sql.') as dynamic_source', $bindings);
         }
 
         return DB::table($this->dataSource->table_name);
@@ -214,16 +214,33 @@ final class DynamicDataSourceAdapter implements ReportSourceContract
     }
 
     /**
-     * Substitute parameter placeholders in a custom SQL query.
-     * Parameters are referenced as :param_name in the query.
+     * Turn `:param_name` placeholders in a custom SQL query into positional `?`
+     * bindings. Values never enter the SQL string. Placeholders without a
+     * supplied value are left untouched; `::type` casts are not placeholders.
+     *
+     * @param  array<string,mixed>  $parameters
+     * @return array{0:string, 1:array<int,mixed>}
      */
-    private function substituteParameters(string $sql, array $parameters): string
+    private function bindParameters(string $sql, array $parameters): array
     {
-        foreach ($parameters as $name => $value) {
-            $escapedValue = is_numeric($value) ? (string) $value : "'" . addslashes((string) $value) . "'";
-            $sql = str_replace(":{$name}", $escapedValue, $sql);
-        }
+        $bindings = [];
+        $sql = (string) preg_replace_callback(
+            '/(?<![:\w]):([A-Za-z_][A-Za-z0-9_]*)/',
+            function (array $m) use ($parameters, &$bindings) {
+                if (! array_key_exists($m[1], $parameters)) {
+                    return $m[0];
+                }
+                $value = $parameters[$m[1]];
+                if (! is_scalar($value) && $value !== null && ! $value instanceof \DateTimeInterface) {
+                    throw new \InvalidArgumentException("Parameter [{$m[1]}] must be a scalar value.");
+                }
+                $bindings[] = $value;
 
-        return $sql;
+                return '?';
+            },
+            $sql,
+        );
+
+        return [$sql, $bindings];
     }
 }

@@ -12,4 +12,9 @@ class PermissionDeniedException extends AdvancedReportException
     {
         parent::__construct("User is not authorized to [{$ability}] report [{$report->code}].");
     }
+
+    public function render(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json(['message' => 'This action is unauthorized.'], 403);
+    }
 }

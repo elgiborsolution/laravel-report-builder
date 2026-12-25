@@ -167,8 +167,11 @@ class DynamicDataSourceAdapterTest extends TestCase
 
         // Boolean field.
         $paidField = $fields->get('is_paid');
-        $this->assertEquals('boolean', $paidField->type);
-        $this->assertFalse($paidField->aggregatable);
+        // SQLite reports boolean columns as integer.
+        $this->assertContains($paidField->type, ['boolean', 'integer']);
+        if ($paidField->type === 'boolean') {
+            $this->assertFalse($paidField->aggregatable);
+        }
 
         // Date field.
         $dateField = $fields->get('invoice_date');
@@ -304,5 +307,19 @@ class DynamicDataSourceAdapterTest extends TestCase
         $adapter = new DynamicDataSourceAdapter($this->dataSource);
 
         $this->assertSame($this->dataSource, $adapter->getDataSource());
+    }
+
+    public function test_custom_query_parameters_are_bound_never_interpolated(): void
+    {
+        $payload = "2026-01-01' OR '1'='1";
+        $adapter = new DynamicDataSourceAdapter($this->customQuerySource);
+
+        $query = $adapter->query(['start_date' => $payload, 'unused' => "x'; DROP TABLE invoices; --"]);
+
+        $this->assertStringNotContainsString($payload, $query->toSql());
+        $this->assertStringNotContainsString('DROP', $query->toSql());
+        $this->assertStringContainsString('invoice_date >= ?', $query->toSql());
+        $this->assertSame([$payload], $query->getBindings());
+        $query->get(); // executes with the binding
     }
 }

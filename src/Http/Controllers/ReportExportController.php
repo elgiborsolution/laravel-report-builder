@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
+use ElgiborSolution\AdvancedReports\Bridge\SourceMiddleware;
 use ElgiborSolution\AdvancedReports\Http\Requests\ExportReportRequest;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportExport;
@@ -13,12 +14,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ReportExportController
 {
-    public function __construct(protected AdvancedReportsManager $manager) {}
+    public function __construct(
+        protected AdvancedReportsManager $manager,
+        protected SourceMiddleware $sourceMiddleware,
+    ) {}
 
     /**
      * Export synchronously or queue the export.
      */
     public function export(ExportReportRequest $request, Report $report): Response
+    {
+        return $this->sourceMiddleware->handle($request, $report->sourceKey(), fn () => $this->doExport($request, $report));
+    }
+
+    private function doExport(ExportReportRequest $request, Report $report): Response
     {
         $data = $request->validated();
         $format = (string) $data['format'];
@@ -65,7 +74,7 @@ class ReportExportController
      */
     public function download(ReportExport $export): Response
     {
-        $this->manager->authorize('view', $export->report, auth()->user());
+        $this->manager->authorize('export', $export->report, auth()->user());
 
         if ($export->status !== ReportExport::STATUS_COMPLETED || ! $export->file_path) {
             return response()->json(['message' => 'Export file is not ready.'], 409);

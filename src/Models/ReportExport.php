@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReportExport extends BaseModel
 {
+    protected $table = 'advanced_report_exports';
+
     use HasUuid;
     use BelongsToTenant;
 

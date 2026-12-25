@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ElgiborSolution\AdvancedReports\Engine;
 
 use ElgiborSolution\AdvancedReports\Definitions\ReportDefinition;
-use ElgiborSolution\AdvancedReports\Sources\ReportSource;
+use ElgiborSolution\AdvancedReports\Contracts\ReportSourceContract;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
@@ -26,7 +26,7 @@ final class QueryBuilderEngine
     /**
      * @return array{query:Builder, columns:array<int,array>}
      */
-    public function build(ReportSource $source, ReportDefinition $definition, array $parameters): array
+    public function build(ReportSourceContract $source, ReportDefinition $definition, array $parameters): array
     {
         $query = $source->query($parameters);
 
@@ -79,7 +79,7 @@ final class QueryBuilderEngine
      *
      * @return array<int,array> Display columns (label/field/format).
      */
-    protected function resolveColumns(ReportSource $source, ReportDefinition $definition): array
+    protected function resolveColumns(ReportSourceContract $source, ReportDefinition $definition): array
     {
         $declared = $definition->columns;
 
@@ -89,7 +89,7 @@ final class QueryBuilderEngine
 
             return $field
                 && $source->fields()->has($field)
-                && ! $source->field($field)?->hidden;
+                && ! $source->fields()->get($field)?->hidden;
         }));
     }
 }

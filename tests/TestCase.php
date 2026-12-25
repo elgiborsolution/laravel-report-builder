@@ -8,6 +8,7 @@ use ElgiborSolution\AdvancedReports\AdvancedReportsServiceProvider;
 use ElgiborSolution\AdvancedReports\Facades\AdvancedReports;
 use ElgiborSolution\AdvancedReports\Sources\ReportSource;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as BaseTestCase;
 
@@ -37,14 +38,27 @@ abstract class TestCase extends BaseTestCase
             'prefix' => '',
         ]);
 
+        // Package default route middleware is ['api', 'auth:api']: give tests an api guard.
+        $app['config']->set('auth.guards.api', ['driver' => 'session', 'provider' => 'users']);
+        $app['config']->set('auth.defaults.guard', 'api');
+
         // Disable permission enforcement by default so unit tests can run without auth.
         $app['config']->set('advanced-reports.security.enforce_permissions', false);
         $app['config']->set('advanced-reports.routes.api.enabled', true);
     }
 
+    /** When true, every Reports.* Gate ability is granted (route `can:` middleware passes). */
+    protected bool $grantAllPermissions = true;
+
+    /** @var array<int,string> Abilities granted when $grantAllPermissions is false. */
+    protected array $grantedAbilities = [];
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        Gate::before(fn ($user, string $ability) => str_starts_with($ability, 'Reports.')
+            && ($this->grantAllPermissions || in_array($ability, $this->grantedAbilities, true)) ? true : null);
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
@@ -67,5 +81,13 @@ abstract class TestCase extends BaseTestCase
             ['order_number' => 'SO-002', 'order_date' => '2026-01-20', 'total_amount' => 5000, 'customer_name' => 'Acme', 'created_at' => now(), 'updated_at' => now()],
             ['order_number' => 'SO-003', 'order_date' => '2026-02-05', 'total_amount' => 2000, 'customer_name' => 'Globex', 'created_at' => now(), 'updated_at' => now()],
         ]);
+    }
+
+    protected function actingAsUser(int $id = 1): \Illuminate\Foundation\Auth\User
+    {
+        $user = (new \Illuminate\Foundation\Auth\User)->forceFill(['id' => $id, 'name' => "User {$id}", 'email' => "u{$id}@example.com"]);
+        $this->actingAs($user);
+
+        return $user;
     }
 }

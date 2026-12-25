@@ -11,37 +11,40 @@ use Illuminate\Support\Facades\Route;
  * config('advanced-reports.routes.api.enabled') is true.
  */
 
-$middleware = config('advanced-reports.routes.api.middleware', ['api']);
+$middleware = config('advanced-reports.routes.api.middleware', ['api', 'auth:api']);
+$can = fn (string $key) => 'can:'.config('advanced-reports.permissions')[$key];
 $prefix = config('advanced-reports.routes.api.prefix', 'api/advanced-reports');
 
 Route::prefix($prefix)
     ->middleware($middleware)
     ->namespace('ElgiborSolution\\AdvancedReports\\Http\\Controllers')
-    ->group(function () {
+    ->group(function () use ($can) {
 
         // Sources (read-only)
-        Route::get('sources', 'ReportSourceController@index')->name('advanced-reports.sources.index');
+        Route::get('sources', 'ReportSourceController@index')->middleware($can('sources.view'))->name('advanced-reports.sources.index');
 
-        // Dynamic data source bridge (static paths BEFORE wildcard {source})
-        Route::get('sources/dynamic', 'DataSourceBridgeController@listDynamic')->name('advanced-reports.sources.dynamic');
-        Route::get('sources/available', 'DataSourceBridgeController@listAvailable')->name('advanced-reports.sources.available');
-        Route::post('sources/connect', 'DataSourceBridgeController@connect')->name('advanced-reports.sources.connect');
-        Route::delete('sources/{key}/disconnect', 'DataSourceBridgeController@disconnect')->name('advanced-reports.sources.disconnect');
+        // Dynamic data source bridge (static paths BEFORE wildcard {source}); needs laravel-form-builder.
+        if (class_exists(\ESolution\DataSources\Models\DataSource::class)) {
+            Route::get('sources/dynamic', 'DataSourceBridgeController@listDynamic')->middleware($can('sources.view'))->name('advanced-reports.sources.dynamic');
+            Route::get('sources/available', 'DataSourceBridgeController@listAvailable')->middleware($can('sources.connect'))->name('advanced-reports.sources.available');
+            Route::post('sources/connect', 'DataSourceBridgeController@connect')->middleware($can('sources.connect'))->name('advanced-reports.sources.connect');
+            Route::delete('sources/{key}/disconnect', 'DataSourceBridgeController@disconnect')->middleware($can('sources.disconnect'))->name('advanced-reports.sources.disconnect');
+        }
 
         // Source schema (wildcard routes AFTER static paths)
-        Route::get('sources/{source}/schema', 'ReportSourceController@schema')->name('advanced-reports.sources.schema');
-        Route::get('sources/{source}/designer-schema', 'ReportSourceController@designerSchema')->name('advanced-reports.sources.designer-schema');
+        Route::get('sources/{source}/schema', 'ReportSourceController@schema')->middleware($can('sources.view'))->name('advanced-reports.sources.schema');
+        Route::get('sources/{source}/designer-schema', 'ReportSourceController@designerSchema')->middleware($can('sources.view'))->name('advanced-reports.sources.designer-schema');
 
-        // Reports CRUD
+        // Reports CRUD (per-report access is checked by ReportPolicy in the controllers)
         Route::get('reports', 'ReportController@index')->name('advanced-reports.reports.index');
-        Route::post('reports', 'ReportController@store')->name('advanced-reports.reports.store');
+        Route::post('reports', 'ReportController@store')->middleware($can('reports.create'))->name('advanced-reports.reports.store');
         Route::get('reports/{report}', 'ReportController@show')->name('advanced-reports.reports.show');
         Route::put('reports/{report}', 'ReportController@update')->name('advanced-reports.reports.update');
         Route::patch('reports/{report}', 'ReportController@update');
         Route::delete('reports/{report}', 'ReportController@destroy')->name('advanced-reports.reports.destroy');
 
         // Preview endpoints
-        Route::post('reports/preview-inline', 'ReportPreviewController@inlinePreview')->name('advanced-reports.reports.preview-inline');
+        Route::post('reports/preview-inline', 'ReportPreviewController@inlinePreview')->middleware($can('reports.create'))->name('advanced-reports.reports.preview-inline');
         Route::post('reports/{report}/preview', 'ReportPreviewController@preview')->name('advanced-reports.reports.preview');
 
         // Run / export endpoints

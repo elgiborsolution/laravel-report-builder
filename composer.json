@@ -22,24 +22,27 @@
     ],
     "require": {
         "php": "^8.2",
-        "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
-        "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
-        "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
-        "symfony/expression-language": "^6.0|^7.0",
-        "dragonmantank/cron-expression": "^3.0|^4.0"
+        "dragonmantank/cron-expression": "^3.0|^4.0",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/contracts": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/view": "^12.0|^13.0",
+        "symfony/expression-language": "^6.0|^7.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
-        "phpunit/phpunit": "^10.0|^11.0|^12.0",
-        "pestphp/pest": "^3.8",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0",
+        "pestphp/pest": "^3.8|^4.0",
         "barryvdh/laravel-dompdf": "^2.0|^3.0",
         "maatwebsite/excel": "^3.1"
     },
     "suggest": {
         "barryvdh/laravel-dompdf": "Required for the default PDF renderer.",
         "maatwebsite/excel": "Required for the Excel (xlsx) renderer.",
-        "spatie/browsershot": "Alternative headless-Chromium PDF renderer."
+        "spatie/browsershot": "Alternative headless-Chromium PDF renderer.",
+        "elgibor-solution/laravel-form-builder": "Enables the dynamic DataSource bridge (sources/dynamic, sources/connect)."
     },
     "autoload": {
         "psr-4": {
@@ -48,7 +51,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "ElgiborSolution\\AdvancedReports\\Tests\\": "tests/"
+            "ElgiborSolution\\AdvancedReports\\Tests\\": "tests/",
+            "ESolution\\DataSources\\": "tests/Stubs/DataSources/"
         }
     },
     "extra": {

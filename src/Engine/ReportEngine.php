@@ -49,9 +49,11 @@ final class ReportEngine
         $source = $this->sources->get($definition->dataSource);
 
         // Persist a run record up-front so failures are still auditable.
-        $run = $this->createRun($report, $parameters, $user);
+        // Unsaved reports (designer inline preview) get a transient, unsaved run.
+        $persist = $report->exists;
+        $run = $this->createRun($report, $parameters, $user, $persist);
         $this->events->dispatch(new ReportRunning($report, $run, $parameters));
-        $run->markStarted();
+        $persist && $run->markStarted();
 
         try {
             // 1. Resolve parameters (defaults + token substitution + type coercion).
@@ -103,9 +105,9 @@ final class ReportEngine
                 ],
             );
 
-            $run->markCompleted($rowCount, ['aggregates' => $aggregates]);
+            $persist && $run->markCompleted($rowCount, ['aggregates' => $aggregates]);
 
-            if (config('advanced-reports.history.auto_snapshot', false)) {
+            if ($persist && config('advanced-reports.history.auto_snapshot', false)) {
                 $this->persistSnapshot($report, $run, $result);
             }
 
@@ -113,7 +115,7 @@ final class ReportEngine
 
             return $result;
         } catch (\Throwable $e) {
-            $run->markFailed($e->getMessage());
+            $persist && $run->markFailed($e->getMessage());
             $this->events->dispatch(new ReportFailed($report, $run, $e));
 
             throw $e;
@@ -148,15 +150,15 @@ final class ReportEngine
         return $this->container->make($class);
     }
 
-    protected function createRun(Report $report, array $parameters, ?Authenticatable $user): ReportRun
+    protected function createRun(Report $report, array $parameters, ?Authenticatable $user, bool $persist = true): ReportRun
     {
-        return ReportRun::create([
+        return tap((new ReportRun)->forceFill([
             'report_id' => $report->id,
             'user_id' => $user?->getAuthIdentifier(),
             'parameters' => $parameters,
             'tenant_id' => $report->tenant_id ?? null,
             'status' => ReportRun::STATUS_PENDING,
-        ]);
+        ]), fn (ReportRun $run) => $persist && $run->save());
     }
 
     protected function persistSnapshot(Report $report, ReportRun $run, ReportResult $result): void

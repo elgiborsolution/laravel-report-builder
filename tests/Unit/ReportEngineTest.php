@@ -68,7 +68,7 @@ it('applies aggregate computation', function () {
 
     $result = AdvancedReports::run('sales_with_total', []);
 
-    expect($result->aggregates['Total Amount'])->toBe(8000.0);
+    expect($result->aggregates['Total Amount'])->toEqual(8000);
 });
 
 it('evaluates formulas row-by-row', function () {

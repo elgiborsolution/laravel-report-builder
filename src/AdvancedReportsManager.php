@@ -108,8 +108,17 @@ final class AdvancedReportsManager
         $report = $this->resolveReport($report);
         $user ??= Auth::user();
 
-        $this->authorize('view', $report, $user);
+        $this->authorize('run', $report, $user);
 
+        return $this->execute($report, $parameters, $user);
+    }
+
+    /**
+     * Run a report WITHOUT authorization (validation still applies). For
+     * callers that already authorized, e.g. exports and queued jobs.
+     */
+    public function execute(Report $report, array $parameters = [], ?Authenticatable $user = null): ReportResult
+    {
         $definition = $this->definition($report->definition);
 
         $this->ensureSourceRegistered($definition->dataSource);
@@ -138,7 +147,7 @@ final class AdvancedReportsManager
 
         $this->authorize('export', $report, $user);
 
-        $result = $this->run($report, $parameters, $user);
+        $result = $this->execute($report, $parameters, $user);
 
         return $this->exports->export($result, $format, $options, $user);
     }

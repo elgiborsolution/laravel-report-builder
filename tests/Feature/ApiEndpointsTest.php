@@ -10,6 +10,7 @@ uses(TestCase::class);
 
 beforeEach(function () {
     AdvancedReports::registerSource(SalesOrderReportSource::class);
+    $this->actingAsUser();
 });
 
 it('lists registered sources via the sources endpoint', function () {
@@ -37,7 +38,7 @@ it('returns 404 for unregistered source schema', function () {
 });
 
 it('runs a report through the API and returns metadata', function () {
-    \ElgiborSolution\AdvancedReports\Models\Report::create([
+    $report = \ElgiborSolution\AdvancedReports\Models\Report::create([
         'name' => 'Sales',
         'code' => 'api_sales',
         'data_source' => 'sales_orders',
@@ -50,7 +51,7 @@ it('runs a report through the API and returns metadata', function () {
         'is_public' => true,
     ]);
 
-    $this->postJson('/api/advanced-reports/reports/api_sales/run', [
+    $this->postJson("/api/advanced-reports/reports/{$report->uuid}/run", [
         'format' => 'json',
     ])
         ->assertOk()

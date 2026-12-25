@@ -4,9 +4,8 @@
 
 ## Requirements
 
-- PHP 8.2 or newer.
-- Laravel components 10, 11, 12, or 13.
-- Laravel 13 requires PHP 8.3 or newer.
+- PHP 8.2 or newer (Laravel 13 requires PHP 8.3+).
+- Laravel 12 or 13.
 - SQLite, MySQL, PostgreSQL, or another database supported by the configured Laravel connection.
 
 Optional render dependencies:
@@ -15,7 +14,7 @@ Optional render dependencies:
 - `maatwebsite/excel` for XLSX rendering.
 - `spatie/browsershot` can be used as an alternative PDF driver.
 
-The dynamic data-source bridge also expects the `ESolution\\DataSources\\Models\\DataSource` and `DataSourceParameter` models supplied by the related data-sources package when that integration is used.
+The dynamic data-source bridge is optional. It is enabled only when `elgibor-solution/laravel-form-builder` (which provides `ESolution\\DataSources\\Models\\DataSource`) is installed; otherwise the `sources/dynamic`, `sources/available`, `sources/connect` and `sources/{key}/disconnect` routes are not registered.
 
 ## Installation
 
@@ -138,16 +137,83 @@ $export = AdvancedReports::queueExport('sales', 'pdf');
 
 The manager also exposes `definition`, `resolveReport`, `authorize`, `sources`, `source`, `registerSource`, `fields`, and `listRegisteredSources`. The facade exposes the corresponding report operations shown above.
 
-## HTTP routes
+## HTTP routes and permissions
 
-When enabled, the API provides source listing/schema and dynamic-source endpoints, report CRUD, inline and persisted previews, report runs, synchronous exports, export lookup, and export downloads. Routes use the configured prefix and middleware.
+API routes use the prefix `api/advanced-reports` and the middleware `['api', 'auth:api']`
+(`advanced-reports.routes.api.middleware`). Web routes (disabled by default) use `['web', 'auth']`.
 
-Optional web routes provide:
+Permissions use the `Module.Resource.Action` format and are configurable under
+`advanced-reports.permissions`. With `elgibor-solution/laravel-authentication` they resolve through
+role permissions; otherwise define Gates with these names. Create them with:
 
-- `GET /advanced-reports/reports/{report}/preview`
-- `GET /advanced-reports/reports/{report}/download`
+```bash
+php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports.Create Reports.Reports.Edit \
+    Reports.Reports.Delete Reports.Reports.Run Reports.Reports.Export \
+    Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect
+```
 
-Enable them with `ADVANCED_REPORTS_WEB_ROUTES=true` or the equivalent configuration value. Route authentication and authorization should be supplied by the application middleware and policy configuration.
+| Permission | Allows |
+|---|---|
+| `Reports.Reports.View` | View any report (show, run history, export status) |
+| `Reports.Reports.Create` | Create reports and use the designer's inline preview |
+| `Reports.Reports.Edit` | Edit any report |
+| `Reports.Reports.Delete` | Delete any report |
+| `Reports.Reports.Run` | Run / preview any report |
+| `Reports.Reports.Export` | Export any report and download its exports |
+| `Reports.Sources.View` | List sources and read source / designer schemas |
+| `Reports.Sources.Connect` | List available form-builder data sources and connect them |
+| `Reports.Sources.Disconnect` | Disconnect a dynamic source |
+
+Per-report rules (`ReportPolicy`) still apply on top: the creator may do everything with their own
+report, public reports can be viewed / run / exported by any authenticated user, and
+`advanced_report_permissions` rows grant an action on one report to a user or role (a `view` row also
+grants run and export). The global permissions above grant the action on every report.
+
+| Method | Path | Guard |
+|---|---|---|
+| GET | `sources` | `Reports.Sources.View` |
+| GET | `sources/dynamic` | `Reports.Sources.View` |
+| GET | `sources/available` | `Reports.Sources.Connect` |
+| POST | `sources/connect` | `Reports.Sources.Connect` |
+| DELETE | `sources/{key}/disconnect` | `Reports.Sources.Disconnect` |
+| GET | `sources/{source}/schema`, `sources/{source}/designer-schema` | `Reports.Sources.View` |
+| GET | `reports` | authenticated (lists public, own and shared reports) |
+| POST | `reports` | `Reports.Reports.Create` |
+| GET | `reports/{report}` | policy `view` |
+| PUT/PATCH | `reports/{report}` | policy `edit` |
+| DELETE | `reports/{report}` | policy `delete` |
+| POST | `reports/preview-inline` | `Reports.Reports.Create` |
+| POST | `reports/{report}/preview` | policy `run` |
+| GET | `reports/{report}/runs`, `runs/{run}` | policy `view` |
+| POST | `reports/{report}/run` | policy `run` |
+| POST | `reports/{report}/export` | policy `export` |
+| GET | `exports/{export}` | policy `view` |
+| GET | `exports/{export}/download` | policy `export` |
+| GET (web) | `reports/{report}/preview`, `reports/{report}/download` | policy `run` / `export` |
+
+`{report}` is the report UUID. Policy checks honour `advanced-reports.security.enforce_permissions`.
+
+## Security notes
+
+- Reports read only from registered sources; field, filter, sort and group identifiers come from the
+  source's declared fields. Custom SQL of form-builder data sources receives parameters as bindings.
+- Preview, run and export of a dynamic (form-builder) source first pass the request through that data
+  source's own `middlewares`, so the report API cannot bypass its access rules.
+- Previews return only declared columns and formulas, never hidden fields.
+- Conditional-formatting styles are reduced to an allow-list of CSS properties and plain values
+  (no `url()`, `expression()`, `@import`, `javascript:`) and escaped; drilldown URLs must be http(s)
+  or same-origin paths.
+- Formulas run in Symfony ExpressionLanguage without `constant()`/`enum()`; the `matches` operator is
+  rejected.
+- Grouping happens in PHP memory and is capped by `advanced-reports.performance.max_group_rows`
+  (default 50,000 rows).
+- The dynamic-source tenant is taken from the authenticated user, never from request input.
+
+## Scheduling
+
+The `advanced_report_schedules` table and `ReportSchedule` model are a foundation only: no command
+or job executes schedules yet. Use your own scheduled command (e.g. calling
+`AdvancedReports::queueExport()`) until this is supported.
 
 ## Customization
 
@@ -166,11 +232,33 @@ php artisan advanced-reports:cleanup-runs --dry-run
 ## Testing
 
 ```bash
-composer validate
+composer validate --strict
 composer test
 ```
 
-The test suite uses Orchestra Testbench and an in-memory SQLite database. PHPUnit is configured to run both `tests/Unit` and `tests/Feature`.
+The test suite uses Pest on Orchestra Testbench with an in-memory SQLite database.
+
+## Upgrading
+
+### To 2.0
+
+- Requires Laravel 12 or 13 (10/11 dropped).
+- API routes now default to `['api', 'auth:api']` and web routes to `['web', 'auth']`. Set
+  `advanced-reports.routes.*.middleware` if your app uses another guard (e.g. `auth:sanctum`).
+- Source endpoints, report creation and inline preview require the permissions listed above. Create
+  them with `authentication:sync-permissions` (or define Gates) and assign them to roles.
+- `ReportPolicy` changed: creators may run/export their own reports, public reports are runnable and
+  exportable by authenticated users, and global permissions apply to any report.
+  `AdvancedReportsManager::run()` now checks the `run` ability (was `view`); export downloads check
+  `export` (was `view`).
+- Preview responses return `row_count` / `truncated` at the top level (also still under `metadata`)
+  and contain only declared columns and formulas.
+- Formulas using `constant()`, `enum()` or `matches` now fail validation.
+- Conditional-formatting styles outside the CSS allow-list are dropped. Drilldown `url` targets must
+  be http(s) or start with `/`; parameter values substituted into them are URL-encoded.
+- The form-builder bridge is optional; `sources/connect` ignores a `tenant_id` input.
+- `ReportSource::field($key)` (lookup) was removed; it collided with the `field()` builder helper.
+  Use `$source->fields()->get($key)`.
 
 ## License
 

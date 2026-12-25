@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReportSnapshot extends BaseModel
 {
+    protected $table = 'advanced_report_snapshots';
+
     use HasUuid;
     use BelongsToTenant;
 

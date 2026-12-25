@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReportSchedule extends BaseModel
 {
+    protected $table = 'advanced_report_schedules';
+
     use HasUuid;
     use BelongsToTenant;
 
