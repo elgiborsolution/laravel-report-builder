@@ -38,6 +38,11 @@ class RunReportScheduleJob implements ShouldQueue
         // Per-schedule lock: a second worker (or a slow previous run) skips instead of running twice.
         $lock = Cache::lock("advanced-reports:schedule:{$this->scheduleId}", (int) config('advanced-reports.schedules.lock_seconds', 3600));
         if (! $lock->get()) {
+            // Another worker is running it; don't leave the claimed slot looking "queued" forever.
+            ReportSchedule::withoutGlobalScopes()->whereKey($this->scheduleId)
+                ->where('last_status', ReportSchedule::STATUS_QUEUED)
+                ->update(['last_status' => ReportSchedule::STATUS_SKIPPED]);
+
             return;
         }
 

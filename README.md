@@ -150,7 +150,7 @@ role permissions; otherwise define Gates with these names. Create them with:
 php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports.Create Reports.Reports.Edit \
     Reports.Reports.Delete Reports.Reports.Run Reports.Reports.Export \
     Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect Reports.Tenants.ViewAll \
-    Reports.Schedules.View Reports.Schedules.Create Reports.Schedules.Edit Reports.Schedules.Delete
+    Reports.Schedules.View Reports.Schedules.Create Reports.Schedules.Edit Reports.Schedules.Delete Reports.Schedules.Manage
 ```
 
 | Permission | Allows |
@@ -168,6 +168,7 @@ php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports
 | `Reports.Schedules.Create` | Create schedules (the creator must also be able to export the report) |
 | `Reports.Schedules.Edit` | Edit schedules |
 | `Reports.Schedules.Delete` | Delete schedules |
+| `Reports.Schedules.Manage` | Admin: see, edit and delete other users' schedules (edits/deletes are logged) |
 | `Reports.Tenants.ViewAll` | With tenant scoping on, lets a user without a tenant see all tenants' reports |
 
 Per-report rules (`ReportPolicy`) still apply on top: the creator may do everything with their own
@@ -248,6 +249,11 @@ or change the frequency with `ADVANCED_REPORTS_SCHEDULES_CRON`.
   (default `ScheduledReportNotification`, mail with the file attached) on `schedules.channels`.
 - Each run records `last_run_at`, `next_run_at`, `last_status` (`queued` / `completed` / `failed`),
   `last_error_id` (matches the logged exception) and `last_export_id`. Runs are not retried.
+
+Users only see and change their own schedules; `Reports.Schedules.Manage` grants access to all.
+Changing `recipients` or `parameters` requires that the owner can still export the report, and
+manager edits/deletes of another user's schedule are written to the log. A run that finds the
+schedule locked by another worker is recorded as `skipped`.
 
 Schedule API body (`POST schedules`): `report` (report UUID), `name`, `cron_expression`, optional
 `timezone`, `format` (`csv`, `pdf`, `xlsx`, `json`, `html`), `parameters`, `recipients` (emails),

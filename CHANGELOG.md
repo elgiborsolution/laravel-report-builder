@@ -25,7 +25,7 @@ All notable changes to this project are documented here. The format follows
 - `enforce_tenant_scope` defaults to `true` and resolves the tenant from the binding, resolver or the authenticated user; new reports get the current tenant. Tenant-less users see nothing unless granted `Reports.Tenants.ViewAll`.
 
 ### Added
-- Report schedules: `advanced-reports:run-schedules` (auto-registered every minute, configurable), timezone-aware cron, atomic slot claim + per-schedule lock, runs as the owner within their tenant (requires `Reports.Reports.Export` + report access, else marked failed), stored export, mail delivery to recipients via a configurable notification/channels, run state columns (new migration), schedule CRUD routes guarded by `Reports.Schedules.*`.
+- Report schedules: `advanced-reports:run-schedules` (auto-registered every minute, configurable), timezone-aware cron, atomic slot claim + per-schedule lock, runs as the owner within their tenant (requires `Reports.Reports.Export` + report access, else marked failed), stored export, mail delivery to recipients via a configurable notification/channels, run state columns (new migration), schedule CRUD routes guarded by `Reports.Schedules.*`; users only access their own schedules unless granted `Reports.Schedules.Manage` (audited, owner export re-checked on recipient/parameter changes).
 - `permissions` config with `Module.Resource.Action` names (`Reports.Reports.*`, `Reports.Sources.*`).
 - `performance.max_group_rows` (default 50,000) caps in-memory grouping with a clear error.
 - `AdvancedReportsManager::execute()` for already-authorized runs (used by queued exports).

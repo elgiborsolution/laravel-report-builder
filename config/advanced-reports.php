@@ -64,6 +64,8 @@ return [
         'schedules.create' => 'Reports.Schedules.Create',
         'schedules.edit' => 'Reports.Schedules.Edit',
         'schedules.delete' => 'Reports.Schedules.Delete',
+        // Admin: view/edit/delete other users' schedules (edits are audited in the log).
+        'schedules.manage' => 'Reports.Schedules.Manage',
         // With tenant scoping on, users without a tenant see nothing unless granted this.
         'tenants.view_all' => 'Reports.Tenants.ViewAll',
     ],

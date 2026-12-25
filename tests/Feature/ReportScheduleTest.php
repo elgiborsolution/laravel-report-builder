@@ -83,13 +83,14 @@ it('queues a slot only once even if the runner is invoked twice', function () {
 it('skips the run while another worker holds the schedule lock', function () {
     Storage::fake();
     $this->grantedAbilities[] = 'Reports.Reports.Export';
-    $schedule = makeSchedule();
+    $schedule = makeSchedule(['last_status' => 'queued']);
     $lock = Cache::lock("advanced-reports:schedule:{$schedule->id}", 60);
     $lock->get();
 
     (new RunReportScheduleJob($schedule->id))->handle(app());
 
-    expect(ReportExport::count())->toBe(0)->and($schedule->fresh()->last_run_at)->toBeNull();
+    expect(ReportExport::count())->toBe(0)->and($schedule->fresh()->last_run_at)->toBeNull()
+        ->and($schedule->fresh()->last_status)->toBe('skipped');
     $lock->release();
 });
 
@@ -148,4 +149,35 @@ it('registers the runner in the Laravel scheduler unless disabled', function () 
         ->filter(fn ($e) => str_contains((string) $e->command, 'advanced-reports:run-schedules'));
 
     expect($events)->toHaveCount(1)->and($events->first()->expression)->toBe('* * * * *');
+});
+
+it("does not let other users read, edit or delete someone else's schedule", function () {
+    $schedule = makeSchedule();
+    $this->grantedAbilities = array_merge($this->grantedAbilities, ['Reports.Schedules.View', 'Reports.Schedules.Edit', 'Reports.Schedules.Delete']);
+    $this->actingAsUser(8);
+
+    $this->getJson("/api/advanced-reports/schedules/{$schedule->uuid}")->assertForbidden();
+    $this->patchJson("/api/advanced-reports/schedules/{$schedule->uuid}", ['recipients' => ['attacker@example.com']])->assertForbidden();
+    $this->deleteJson("/api/advanced-reports/schedules/{$schedule->uuid}")->assertForbidden();
+    expect($this->getJson('/api/advanced-reports/schedules')->json('data'))->toBe([])
+        ->and($schedule->fresh()->recipients)->toBe(['finance@example.com', 'not-an-email']);
+});
+
+it('lets the owner edit and a manager edit with re-authorization and audit', function () {
+    \Illuminate\Support\Facades\Log::spy();
+    $schedule = makeSchedule();
+    $this->grantedAbilities = array_merge($this->grantedAbilities, ['Reports.Schedules.View', 'Reports.Schedules.Edit']);
+
+    $this->actingAsUser(7); // owner, but lacks Reports.Reports.Export
+    $this->patchJson("/api/advanced-reports/schedules/{$schedule->uuid}", ['recipients' => ['x@example.com']])->assertStatus(422);
+    $this->patchJson("/api/advanced-reports/schedules/{$schedule->uuid}", ['name' => 'Renamed'])->assertOk();
+
+    $this->grantedAbilities = array_merge($this->grantedAbilities, ['Reports.Schedules.Manage', 'Reports.Reports.Export']);
+    $this->actingAsUser(8);
+    expect($this->getJson('/api/advanced-reports/schedules')->json('data'))->toHaveCount(1);
+    $this->patchJson("/api/advanced-reports/schedules/{$schedule->uuid}", ['recipients' => ['ops@example.com']])->assertOk();
+
+    expect($schedule->fresh()->recipients)->toBe(['ops@example.com']);
+    \Illuminate\Support\Facades\Log::shouldHaveReceived('notice')
+        ->withArgs(fn ($msg, $ctx) => $ctx['actor_id'] === 8 && $ctx['owner_id'] === 7 && $ctx['fields'] === ['recipients']);
 });

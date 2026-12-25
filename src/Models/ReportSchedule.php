@@ -57,6 +57,7 @@ class ReportSchedule extends BaseModel
     public const STATUS_QUEUED = 'queued';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_FAILED = 'failed';
+    public const STATUS_SKIPPED = 'skipped';
 
     public function scopeActive(Builder $query): Builder
     {
