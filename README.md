@@ -153,6 +153,8 @@ php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports
     Reports.Schedules.View Reports.Schedules.Create Reports.Schedules.Edit Reports.Schedules.Delete Reports.Schedules.Manage
 ```
 
+Keys missing from an older published config fall back to the package defaults.
+
 | Permission | Allows |
 |---|---|
 | `Reports.Reports.View` | View any report (show, run history, export status) |

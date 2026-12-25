@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
  */
 
 $middleware = config('advanced-reports.routes.api.middleware', ['api', 'auth:api']);
-$can = fn (string $key) => 'can:'.config('advanced-reports.permissions')[$key];
+$can = fn (string $key) => 'can:'.\ElgiborSolution\AdvancedReports\Support\Permissions::name($key);
 $prefix = config('advanced-reports.routes.api.prefix', 'api/advanced-reports');
 
 Route::prefix($prefix)

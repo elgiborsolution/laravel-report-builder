@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Security;
 
+use ElgiborSolution\AdvancedReports\Support\Permissions;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportPermission;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -73,7 +74,7 @@ class ReportPolicy
     /** Global Module.Resource.Action permission, e.g. Reports.Reports.Edit. */
     protected function granted(?object $user, string $key): bool
     {
-        $ability = config('advanced-reports.permissions')[$key] ?? null;
+        $ability = Permissions::name($key);
 
         return $user instanceof \Illuminate\Contracts\Auth\Authenticatable
             && is_string($ability)

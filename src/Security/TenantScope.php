@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Security;
 
+use ElgiborSolution\AdvancedReports\Support\Permissions;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -45,8 +46,8 @@ class TenantScope implements Scope
         if ($user === null && $this->container->runningInConsole()) {
             return;
         }
-        $viewAll = (config('advanced-reports.permissions') ?? [])['tenants.view_all'] ?? null;
-        if ($user === null || ! is_string($viewAll) || ! Gate::forUser($user)->allows($viewAll)) {
+        $viewAll = Permissions::name('tenants.view_all');
+        if ($user === null || ! Gate::forUser($user)->allows($viewAll)) {
             $builder->whereRaw('1 = 0');
         }
     }

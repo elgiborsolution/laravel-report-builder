@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Schedules;
 
+use ElgiborSolution\AdvancedReports\Support\Permissions;
 use ElgiborSolution\AdvancedReports\Export\DTO\ExportOptions;
 use ElgiborSolution\AdvancedReports\Export\Jobs\ExportReportJob;
 use ElgiborSolution\AdvancedReports\Models\Report;
@@ -79,8 +80,8 @@ class RunReportScheduleJob implements ShouldQueue
             $tenant !== null ? $container->instance('advanced-reports.tenant', $tenant) : $container->forgetInstance('advanced-reports.tenant');
 
             $report = Report::query()->whereKey($schedule->report_id)->first();
-            $exportPermission = (config('advanced-reports.permissions') ?? [])['reports.export'] ?? null;
-            if ($report === null || ! is_string($exportPermission)
+            $exportPermission = Permissions::name('reports.export');
+            if ($report === null
                 || Gate::forUser($owner)->denies($exportPermission) || Gate::forUser($owner)->denies('export', $report)) {
                 throw new ScheduleSkipped('Schedule owner may no longer export this report.');
             }

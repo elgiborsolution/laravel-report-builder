@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\AdvancedReports\Support\Permissions;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportSchedule;
@@ -65,8 +66,8 @@ class ReportScheduleController
             $userModel = config('auth.providers.users.model');
             $owner = $schedule->user_id && is_string($userModel) ? $userModel::find($schedule->user_id) : null;
             $report = Report::query()->whereKey($schedule->report_id)->first();
-            $export = (config('advanced-reports.permissions') ?? [])['reports.export'] ?? null;
-            if ($owner === null || $report === null || ! is_string($export)
+            $export = Permissions::name('reports.export');
+            if ($owner === null || $report === null
                 || Gate::forUser($owner)->denies($export) || Gate::forUser($owner)->denies('export', $report)) {
                 abort(422, 'The schedule owner may no longer export this report.');
             }
@@ -112,9 +113,7 @@ class ReportScheduleController
 
     private function canManage(Request $request): bool
     {
-        $manage = (config('advanced-reports.permissions') ?? [])['schedules.manage'] ?? null;
-
-        return is_string($manage) && Gate::forUser($request->user())->allows($manage);
+        return Gate::forUser($request->user())->allows(Permissions::name('schedules.manage'));
     }
 
     /** @return array<string,mixed> */
