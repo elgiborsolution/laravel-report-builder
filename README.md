@@ -149,7 +149,8 @@ role permissions; otherwise define Gates with these names. Create them with:
 ```bash
 php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports.Create Reports.Reports.Edit \
     Reports.Reports.Delete Reports.Reports.Run Reports.Reports.Export \
-    Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect Reports.Tenants.ViewAll
+    Reports.Sources.View Reports.Sources.Connect Reports.Sources.Disconnect Reports.Tenants.ViewAll \
+    Reports.Schedules.View Reports.Schedules.Create Reports.Schedules.Edit Reports.Schedules.Delete
 ```
 
 | Permission | Allows |
@@ -163,6 +164,10 @@ php artisan authentication:sync-permissions Reports.Reports.View Reports.Reports
 | `Reports.Sources.View` | List sources and read source / designer schemas |
 | `Reports.Sources.Connect` | List available form-builder data sources and connect them |
 | `Reports.Sources.Disconnect` | Disconnect a dynamic source |
+| `Reports.Schedules.View` | List and show report schedules |
+| `Reports.Schedules.Create` | Create schedules (the creator must also be able to export the report) |
+| `Reports.Schedules.Edit` | Edit schedules |
+| `Reports.Schedules.Delete` | Delete schedules |
 | `Reports.Tenants.ViewAll` | With tenant scoping on, lets a user without a tenant see all tenants' reports |
 
 Per-report rules (`ReportPolicy`) still apply on top: the creator may do everything with their own
@@ -188,6 +193,10 @@ grants run and export). The global permissions above grant the action on every r
 | GET | `reports/{report}/runs`, `runs/{run}` | policy `view` |
 | POST | `reports/{report}/run` | policy `run` |
 | POST | `reports/{report}/export` | policy `export` |
+| GET | `schedules`, `schedules/{schedule}` | `Reports.Schedules.View` |
+| POST | `schedules` | `Reports.Schedules.Create` + policy `export` on the report |
+| PUT/PATCH | `schedules/{schedule}` | `Reports.Schedules.Edit` |
+| DELETE | `schedules/{schedule}` | `Reports.Schedules.Delete` |
 | GET | `exports/{export}` | policy `view` |
 | GET | `exports/{export}/download` | policy `export` |
 | GET (web) | `reports/{report}/preview`, `reports/{report}/download` | policy `run` / `export` |
@@ -222,9 +231,27 @@ grants run and export). The global permissions above grant the action on every r
 
 ## Scheduling
 
-The `advanced_report_schedules` table and `ReportSchedule` model are a foundation only: no command
-or job executes schedules yet. Use your own scheduled command (e.g. calling
-`AdvancedReports::queueExport()`) until this is supported.
+`advanced-reports:run-schedules` queues every due schedule. The package adds it to Laravel's
+scheduler (every minute, `withoutOverlapping()->onOneServer()`), so the app only needs the usual
+`* * * * * php artisan schedule:run` cron. Disable with `ADVANCED_REPORTS_SCHEDULES_ENABLED=false`
+or change the frequency with `ADVANCED_REPORTS_SCHEDULES_CRON`.
+
+- Cron expressions are evaluated in the schedule's `timezone` (default `app.timezone`).
+- Each due slot is claimed atomically (only one runner queues it) and the job holds a per-schedule
+  cache lock (`schedules.lock_seconds`), so a schedule never runs twice in parallel across servers.
+  Use a cache store that supports locks (redis, database, memcached, dynamodb).
+- The job runs as the schedule owner (the user who created it) inside the schedule's tenant. The owner
+  must still hold `Reports.Reports.Export` and be allowed to export the report (policy); otherwise the
+  run is skipped and marked `failed`.
+- The export is stored like a queued export (`advanced_report_exports`) and delivered to the
+  schedule's `recipients` (emails; invalid entries are ignored) via `schedules.notification`
+  (default `ScheduledReportNotification`, mail with the file attached) on `schedules.channels`.
+- Each run records `last_run_at`, `next_run_at`, `last_status` (`queued` / `completed` / `failed`),
+  `last_error_id` (matches the logged exception) and `last_export_id`. Runs are not retried.
+
+Schedule API body (`POST schedules`): `report` (report UUID), `name`, `cron_expression`, optional
+`timezone`, `format` (`csv`, `pdf`, `xlsx`, `json`, `html`), `parameters`, `recipients` (emails),
+`is_active`.
 
 ## Customization
 
@@ -236,6 +263,7 @@ The service provider publishes `resources/views/vendor/advanced-reports` for cus
 php artisan advanced-reports:install
 php artisan make:report-source SalesOrderReportSource
 php artisan advanced-reports:cleanup-runs --dry-run
+php artisan advanced-reports:run-schedules
 ```
 
 `advanced-reports:cleanup-runs` removes old runs and expired export records/files according to configuration, or reports what it would remove with `--dry-run`.
@@ -275,6 +303,9 @@ The test suite uses Pest on Orchestra Testbench with an in-memory SQLite databas
 - Preview error responses are `{message, error_id}` (plus `detail` in debug) instead of the raw error.
 - Conditional-formatting styles outside the CSS allow-list are dropped. Drilldown `url` targets must
   be http(s) or start with `/`; parameter values substituted into them are URL-encoded.
+- Run the new migration (`advanced_report_schedules` gets `timezone`, `last_status`, `last_error_id`,
+  `last_export_id`). Active schedules start running once deployed; deactivate any you do not want.
+  `ReportSchedule::markRan()` was removed.
 - The form-builder bridge is optional; `sources/connect` ignores a `tenant_id` input.
 - `ReportSource::field($key)` (lookup) was removed; it collided with the `field()` builder helper.
   Use `$source->fields()->get($key)`.

@@ -52,6 +52,13 @@ Route::prefix($prefix)
         Route::post('reports/{report}/run', 'ReportRunController@run')->name('advanced-reports.reports.run');
         Route::post('reports/{report}/export', 'ReportExportController@export')->name('advanced-reports.reports.export');
 
+        // Schedules (owner must also be allowed to export the report)
+        Route::get('schedules', 'ReportScheduleController@index')->middleware($can('schedules.view'))->name('advanced-reports.schedules.index');
+        Route::post('schedules', 'ReportScheduleController@store')->middleware($can('schedules.create'))->name('advanced-reports.schedules.store');
+        Route::get('schedules/{schedule}', 'ReportScheduleController@show')->middleware($can('schedules.view'))->name('advanced-reports.schedules.show');
+        Route::match(['put', 'patch'], 'schedules/{schedule}', 'ReportScheduleController@update')->middleware($can('schedules.edit'))->name('advanced-reports.schedules.update');
+        Route::delete('schedules/{schedule}', 'ReportScheduleController@destroy')->middleware($can('schedules.delete'))->name('advanced-reports.schedules.destroy');
+
         // Standalone run / export lookup (UUID route-binding)
         Route::get('runs/{run}', 'ReportRunController@show')->name('advanced-reports.runs.show');
         Route::get('exports/{export}', 'ReportExportController@show')->name('advanced-reports.exports.show');

@@ -60,6 +60,10 @@ return [
         'sources.view' => 'Reports.Sources.View',
         'sources.connect' => 'Reports.Sources.Connect',
         'sources.disconnect' => 'Reports.Sources.Disconnect',
+        'schedules.view' => 'Reports.Schedules.View',
+        'schedules.create' => 'Reports.Schedules.Create',
+        'schedules.edit' => 'Reports.Schedules.Edit',
+        'schedules.delete' => 'Reports.Schedules.Delete',
         // With tenant scoping on, users without a tenant see nothing unless granted this.
         'tenants.view_all' => 'Reports.Tenants.ViewAll',
     ],
@@ -127,6 +131,27 @@ return [
             'prefix' => 'advanced-reports:',
             'ttl' => (int) env('ADVANCED_REPORTS_CACHE_TTL', 300), // seconds
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Schedules
+    |--------------------------------------------------------------------------
+    | `advanced-reports:run-schedules` queues due schedules; it is added to the
+    | Laravel scheduler automatically (needs `schedule:run` cron) unless disabled.
+    | Runs act as the schedule owner and deliver via `notification` on `channels`
+    | to the schedule's email recipients.
+    */
+    'schedules' => [
+        'enabled' => (bool) env('ADVANCED_REPORTS_SCHEDULES_ENABLED', true),
+        'cron' => env('ADVANCED_REPORTS_SCHEDULES_CRON', '* * * * *'),
+        'lock_seconds' => (int) env('ADVANCED_REPORTS_SCHEDULES_LOCK_SECONDS', 3600),
+        'queue' => [
+            'connection' => env('ADVANCED_REPORTS_SCHEDULES_QUEUE_CONNECTION'),
+            'queue' => env('ADVANCED_REPORTS_SCHEDULES_QUEUE', 'default'),
+        ],
+        'notification' => \ElgiborSolution\AdvancedReports\Schedules\ScheduledReportNotification::class,
+        'channels' => ['mail'],
     ],
 
     /*
