@@ -157,7 +157,7 @@ class TenancyTest extends TestCase
             $this->assertSame(['orders_2'], Report::pluck('code')->all(), 'runAs scopes even a ViewAll user');
 
             app()->instance('advanced-reports.tenant', 1);
-            $this->assertSame(1, $scope->resolveTenantId());
+            $this->assertSame('1', $scope->resolveTenantId());
             $this->assertSame(['orders_1'], Report::pluck('code')->all());
             app()->forgetInstance('advanced-reports.tenant');
         });
@@ -187,6 +187,6 @@ class TenancyTest extends TestCase
 
         $this->postJson('/api/advanced-reports/sources/connect', ['data_source_id' => $other->id, 'tenant_id' => 9])->assertCreated();
 
-        $this->assertSame(3, DB::table('advanced_report_connected_sources')->where('data_source_id', $other->id)->value('tenant_id'));
+        $this->assertSame('3', DB::table('advanced_report_connected_sources')->where('data_source_id', $other->id)->value('tenant_id'));
     }
 }

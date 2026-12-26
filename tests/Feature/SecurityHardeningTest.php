@@ -173,7 +173,7 @@ it('removes only the tenant where clause and its binding', function () {
     $builder = Report::withoutGlobalScopes()->where('code', 'a');
     (new TenantScope(app()))->apply($builder, new Report());
     $builder->where('name', 'b');
-    expect($builder->getBindings())->toBe(['a', 7, 'b']);
+    expect($builder->getBindings())->toBe(['a', '7', 'b']);
 
     (new TenantScope(app()))->remove($builder, new Report());
 

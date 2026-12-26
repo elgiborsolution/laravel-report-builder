@@ -1,5 +1,18 @@
 # Upgrade guide
 
+## From 3.0 to 3.1
+
+Run `php artisan migrate`. The new migration changes `tenant_id` on the six package tables from `unsignedBigInteger`
+to `string(64)` so non-numeric tenant keys (stancl UUIDs, string ids) work. Existing numeric tenants are kept as text
+(`5` becomes `"5"`) and keep matching.
+
+- The column change rewrites (and locks) each table while it runs: schedule it in a maintenance window on large
+  installs.
+- Tenant ids are strings end to end: `TenantScope::resolveTenantId()` returns `?string` (an int binding `5` is
+  bound as `"5"`), and JSON fields such as a schedule's or a connected source's `tenant_id` are now strings.
+- Your own queries on these columns should bind the tenant as a string; PostgreSQL rejects `varchar = integer`.
+- Rolling the migration back fails once non-numeric tenant keys are stored.
+
 ## From 2.x to 3.0
 
 Requires elgibor-solution/laravel-support ^1.1 (installed with the package), PHP ^8.3, Laravel 12 or 13.
@@ -102,11 +115,6 @@ API routes is the envelope (web routes, file downloads and `204` deletes never c
 - Validation errors keep their field map in `errors`; 401 is `Unauthenticated.`, 403 `This action is unauthorized.`.
 - `PermissionDeniedException::render()` now takes the `Request` (`render(Request $request)`); thrown from your own
   routes it keeps the 2.x body.
-
-### Known limitations
-
-- Tenant keys must be numeric: the package tables store `tenant_id` as `unsignedBigInteger`, so UUID tenant keys
-  (e.g. stancl UUID tenants) stay unsupported, as in 2.x.
 
 ## From 1.x to 2.0
 

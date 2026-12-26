@@ -10,6 +10,7 @@ use ElgiborSolution\AdvancedReports\Export\Jobs\ExportReportJob;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportExport;
 use ElgiborSolution\AdvancedReports\Models\ReportSchedule;
+use ElgiborSolution\AdvancedReports\Security\TenantScope;
 use ElgiborSolution\Support\Tenancy\TenantResolver;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -80,10 +81,10 @@ class RunReportScheduleJob implements ShouldQueue
             Auth::setUser($owner);
             // The schedule's tenant scopes the run even for a Reports.Tenants.ViewAll owner: the binding is read
             // first by TenantScope, runAs() covers everything that asks TenantResolver::current() (no request here).
-            $tenant = $schedule->tenant_id ?? app(TenantResolver::class)->forUser($owner);
+            $tenant = TenantScope::key($schedule->tenant_id) ?? app(TenantResolver::class)->forUser($owner);
             $tenant !== null ? $container->instance('advanced-reports.tenant', $tenant) : $container->forgetInstance('advanced-reports.tenant');
 
-            app(TenantResolver::class)->runAs($tenant === null ? null : (string) $tenant, fn () => $this->export($container, $schedule, $owner));
+            app(TenantResolver::class)->runAs($tenant, fn () => $this->export($container, $schedule, $owner));
         } catch (\Throwable $e) {
             $errorId = (string) Str::uuid();
             Log::error('advanced-reports schedule run failed', ['error_id' => $errorId, 'schedule_id' => $schedule->id, 'exception' => $e]);

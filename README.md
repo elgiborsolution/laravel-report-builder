@@ -80,8 +80,8 @@ switch for every Elgibor package in the app:
 **Tenancy.** The tenant comes from `ElgiborSolution\Support\Tenancy\TenantResolver` (config `elgibor.tenancy`:
 `ELGIBOR_TENANT_USER_ATTRIBUTE`, the `X-Tenant` header, the `elgibor.tenant-access` Gate); see
 [Security notes](#security-notes). `security.tenant_column` names the tenant column of the package tables.
-Known limitation: tenant keys must be numeric (the tables store `tenant_id` as `unsignedBigInteger`); UUID tenant
-keys stay unsupported, as in 2.x.
+Tenant keys are strings (`tenant_id` is `varchar(64)` since 3.1): UUIDs, string ids and numeric ids all work; the
+package always binds the tenant as a string.
 
 ## Report sources
 

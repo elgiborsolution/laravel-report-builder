@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-12-27
+
+Run `php artisan migrate` (see [UPGRADE.md](UPGRADE.md)).
+
+### Added
+- Non-numeric tenant keys (stancl UUIDs, string ids): a new migration changes `tenant_id` on every package table to
+  `string(64)`, keeping the nullability and indexes. Existing numeric tenants are kept as text (`"5"`) and keep
+  matching. The column change locks each table while it runs.
+
+### Changed
+- Tenant ids are strings end to end and always bound as strings (`TenantScope::resolveTenantId(): ?string`,
+  schedule and queued-export jobs, `sources/connect`, the custom-SQL `:tenant_id` placeholder); JSON `tenant_id`
+  values are now strings.
+
 ## [3.0.0] - 2026-12-26
 
 ### Breaking

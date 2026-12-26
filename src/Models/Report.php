@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $data_source
  * @property ?array $definition
  * @property ?int $created_by
- * @property ?int $tenant_id
+ * @property ?string $tenant_id
  * @property bool $is_public
  * @property bool $is_active
  */

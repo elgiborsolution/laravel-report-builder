@@ -344,7 +344,7 @@ class DynamicDataSourceAdapterTest extends TestCase
 
         $query = (new DynamicDataSourceAdapter($source))->query(['tenant_id' => 999, 'secret' => 'x']);
 
-        $this->assertSame([5], $query->getBindings()); // server tenant, caller value ignored
+        $this->assertSame(['5'], $query->getBindings()); // server tenant, caller value ignored
         $this->assertStringContainsString(':secret', $query->toSql()); // undeclared: never bound
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $uuid
  * @property int $report_id
  * @property ?int $user_id
+ * @property ?string $tenant_id
  * @property string $name
  * @property string $cron_expression
  * @property ?array $parameters
