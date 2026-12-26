@@ -14,6 +14,10 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -23,7 +27,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * Supports columns, groups (as sheets), aggregates (footer row), and
  * format-based number formatting.
  */
-final class ExcelRenderer implements ReportRenderer, FromCollection, WithHeadings, WithTitle, WithColumnFormatting, WithStyles
+final class ExcelRenderer implements ReportRenderer, FromCollection, WithHeadings, WithTitle, WithColumnFormatting, WithStyles, WithCustomValueBinder
 {
     use Exportable;
 
@@ -56,7 +60,7 @@ final class ExcelRenderer implements ReportRenderer, FromCollection, WithHeading
 
     public function collection(): \Illuminate\Support\Collection
     {
-        $rows = $this->result->rows->map(function ($row) {
+        $rows = $this->result->rows->collect()->map(function ($row) {
             foreach ($this->result->columns as $col) {
                 $field = $col['field'] ?? $col['name'] ?? null;
                 $format = $col['format'] ?? $col['type'] ?? null;
@@ -93,7 +97,7 @@ final class ExcelRenderer implements ReportRenderer, FromCollection, WithHeading
 
     public function headings(): array
     {
-        return array_map(fn ($col) => $col['label'] ?? ucfirst($col['field'] ?? '')), $this->result->columns);
+        return array_map(fn ($col) => $col['label'] ?? ucfirst($col['field'] ?? ''), $this->result->columns);
     }
 
     public function title(): string
@@ -125,6 +129,23 @@ final class ExcelRenderer implements ReportRenderer, FromCollection, WithHeading
         return $formats;
     }
 
+    /**
+     * Excel numbers hold 15 significant digits: a plain decimal string with more (an exact value from
+     * Formatter::display()) is written as text so no digit is lost; everything else binds as usual,
+     * so normal decimals stay numeric and summable.
+     */
+    public function bindValue(Cell $cell, $value)
+    {
+        if (is_string($value) && preg_match('/^-?(\d+)(?:\.(\d+))?$/', $value, $m)
+            && strlen(ltrim($m[1].($m[2] ?? ''), '0')) > 15) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+
+            return true;
+        }
+
+        return (new DefaultValueBinder)->bindValue($cell, $value);
+    }
+
     public function styles(Worksheet $sheet): void
     {
         $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(
@@ -133,10 +154,10 @@ final class ExcelRenderer implements ReportRenderer, FromCollection, WithHeading
         $lastRow = $sheet->getHighestRow();
 
         // Header styling
-        $sheet->getStyle("A1:{$lastCol}1")
-            ->setFont(['bold' => true])
-            ->getAlignment()
-            ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle("A1:{$lastCol}1")->applyFromArray([
+            'font' => ['bold' => true],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+        ]);
 
         // Borders
         $sheet->getStyle("A1:{$lastCol}{$lastRow}")

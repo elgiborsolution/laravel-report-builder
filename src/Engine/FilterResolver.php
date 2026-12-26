@@ -35,17 +35,22 @@ final class FilterResolver
                 continue; // Defensive: validator should have caught this.
             }
 
-            $qualified = $source->fields()->get($field)->selectExpr ?? $field;
+            $definition = $source->fields()->get($field);
+            $qualified = $definition->selectExpr ?? $field;
             $resolved = $this->resolver->setParams($parameters)->resolve($value);
-            $this->applyOperator($query, $qualified, $operator, $resolved);
+            $this->applyOperator($query, $qualified, $operator, $resolved, in_array($definition->type, ['integer', 'decimal'], true));
         }
 
         return $query;
     }
 
-    protected function applyOperator(Builder $query, string $column, string $operator, mixed $value): void
+    protected function applyOperator(Builder $query, string $column, string $operator, mixed $value, bool $numeric = false): void
     {
         $normalized = Operators::MAPPING[$operator] ?? $operator;
+
+        if ($numeric && $this->applyNumericCast($query, $column, $normalized, $value)) {
+            return;
+        }
 
         // Null operators ignore $value
         if (in_array($normalized, ['Null', 'NotNull'], true)) {
@@ -91,5 +96,46 @@ final class FilterResolver
 
         // Standard comparison
         $query->where($column, $normalized, $value);
+    }
+
+    /**
+     * PostgreSQL types an untyped string parameter after the column, so a decimal string such as
+     * "5.0" against an integer column fails (22P02). Binding CAST(? AS numeric) compares integer and
+     * numeric columns by value. MySQL/SQLite already do; only pgsql with plain decimal strings is handled.
+     */
+    protected function applyNumericCast(Builder $query, string $column, string $operator, mixed $value): bool
+    {
+        $base = method_exists($query, 'toBase') ? $query->toBase() : $query;
+        $values = is_array($value) ? array_values($value) : [$value];
+
+        if ($base->getConnection()->getDriverName() !== 'pgsql' || $values === []) {
+            return false;
+        }
+        foreach ($values as $v) {
+            if (! is_string($v) || ! preg_match('/^-?\d+(\.\d+)?$/', $v)) {
+                return false;
+            }
+        }
+
+        $wrapped = $base->getGrammar()->wrap($column);
+        $cast = 'CAST(? AS numeric)';
+
+        $placeholders = implode(', ', array_fill(0, count($values), $cast));
+        $sql = match (true) {
+            in_array($operator, ['=', '!=', '<', '>', '<=', '>='], true) && ! is_array($value) => "{$wrapped} {$operator} {$cast}",
+            $operator === 'In' => "{$wrapped} in ({$placeholders})",
+            $operator === 'NotIn' => "{$wrapped} not in ({$placeholders})",
+            $operator === 'Between' && count($values) === 2 => "{$wrapped} between {$cast} and {$cast}",
+            $operator === 'NotBetween' && count($values) === 2 => "{$wrapped} not between {$cast} and {$cast}",
+            default => null,
+        };
+
+        if ($sql === null) {
+            return false;
+        }
+
+        $query->whereRaw($sql, $values);
+
+        return true;
     }
 }

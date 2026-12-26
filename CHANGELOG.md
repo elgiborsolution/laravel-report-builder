@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - `decimal` report parameters are no longer cast to float before binding. They are validated as plain decimal strings (optional `-`, digits, optional fraction; no exponent, NaN/INF, thousands or other separators) and bound as strings, so a filter such as `= 123456789012345.67` matches exactly on MySQL and PostgreSQL. Invalid values throw `DefinitionInvalidException` (preview returns 422).
 - CSV, HTML/PDF and XLSX exports no longer round decimals past 14 significant digits (e.g. `12345678901234567.01` was printed as `1.2345678901235E+16`). `decimal` cells whose float form would print rounded use the exact string; `currency` and `percentage` format such values from the exact digits with the same locale symbols and separators (also in JSON, where they are already strings). Normal values and JSON `decimal` types are unchanged.
+  Values with more than 15 significant digits are rounded half-up from their exact digits; ICU (used for normal values) rounds half-even, so ties beyond float precision may differ by one in the last shown digit.
+- XLSX: decimals with more than 15 significant digits (Excel's number precision) are written as text cells with the exact value; normal decimals stay numeric. The XLSX renderer also no longer fails outright (syntax error in `headings()`, lazy row collections, header font styling).
+- On PostgreSQL, plain decimal strings compared with `integer`/`decimal` fields (`=`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `between`) are bound as `CAST(? AS numeric)`, so a `decimal` parameter such as `5.0` matches an integer column value 5 (and `5.5` matches nothing) instead of failing with 22P02. MySQL already compares numeric strings by value.
 
 ### Added
 - CI runs the decimal-parameter tests on PostgreSQL 16 and MySQL 8 (`DB_CONNECTION=pgsql|mysql` in the test suite).

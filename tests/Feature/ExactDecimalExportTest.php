@@ -113,3 +113,16 @@ it('keeps JSON decimal values as numbers', function () {
         ->and($rows['BIG']['amount'])->toBeFloat()
         ->and($rows['BIG']['price'])->toBe('$12,345,678,901,234,567.01');
 });
+
+it('writes decimals past float precision as XLSX text and keeps normal decimals numeric', function () {
+    $this->app->register(\Maatwebsite\Excel\ExcelServiceProvider::class);
+    $response = AdvancedReports::render('export_amounts', 'xlsx');
+    $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($response->getFile()->getPathname())->getActiveSheet();
+
+    // Row 1 = headings; rows sorted by ref: BIG, NORMAL. Column B = amount (decimal).
+    expect($sheet->getCell('A2')->getValue())->toBe('BIG')
+        ->and($sheet->getCell('B2')->getDataType())->toBe(\PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+        ->and($sheet->getCell('B2')->getValue())->toBe('12345678901234567.01')
+        ->and($sheet->getCell('B3')->getDataType())->toBe(\PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_NUMERIC)
+        ->and($sheet->getCell('B3')->getValue())->toEqual(1234.5);
+});

@@ -32,6 +32,7 @@ class LedgerAmountReportSource extends ReportSource
         return [
             $this->field('ref', 'Ref', type: 'string'),
             $this->field('amount', 'Amount', type: 'decimal'),
+            $this->field('qty', 'Qty', type: 'integer'),
         ];
     }
 
@@ -47,11 +48,12 @@ beforeEach(function () {
         $table->id();
         $table->string('ref');
         $table->decimal('amount', 20, 2);
+        $table->integer('qty')->default(0);
     });
     DB::table('ledger_amounts')->insert([
-        ['ref' => 'A', 'amount' => '123456789012345.67'],
-        ['ref' => 'B', 'amount' => '123456789012345.66'],
-        ['ref' => 'C', 'amount' => '0.30'],
+        ['ref' => 'A', 'amount' => '123456789012345.67', 'qty' => 5],
+        ['ref' => 'B', 'amount' => '123456789012345.66', 'qty' => 6],
+        ['ref' => 'C', 'amount' => '0.30', 'qty' => 7],
     ]);
 
     AdvancedReports::registerSource(LedgerAmountReportSource::class);
@@ -82,6 +84,31 @@ it('matches a large decimal parameter exactly against a decimal column', functio
     'large, last cent .66' => ['123456789012345.66', ['B']],
     'small' => ['0.3', ['C']],
     'negative never matches' => ['-0.30', []],
+]);
+
+it('compares a decimal parameter with an integer column by value', function (string $operator, string $qty, array $refs) {
+    Report::query()->where('code', 'ledger_by_qty')->delete();
+    Report::create([
+        'name' => 'Ledger by qty',
+        'code' => 'ledger_by_qty',
+        'data_source' => 'ledger_amounts',
+        'definition' => [
+            'name' => 'Ledger by qty',
+            'data_source' => 'ledger_amounts',
+            'parameters' => [['name' => 'qty', 'type' => 'decimal', 'required' => true]],
+            'columns' => [['field' => 'ref', 'label' => 'Ref']],
+            'filters' => [['field' => 'qty', 'operator' => $operator, 'value' => '{{qty}}']],
+            'sorts' => [['field' => 'ref', 'direction' => 'asc']],
+        ],
+        'is_active' => true,
+        'is_public' => true,
+    ]);
+
+    expect(AdvancedReports::run('ledger_by_qty', ['qty' => $qty])->rows->pluck('ref')->all())->toBe($refs);
+})->with([
+    '= 5.0 matches 5' => ['=', '5.0', ['A']],
+    '= 5.5 matches nothing' => ['=', '5.5', []],
+    '> 5.5' => ['>', '5.5', ['B', 'C']],
 ]);
 
 it('compares beyond double precision on MySQL and PostgreSQL', function () {
