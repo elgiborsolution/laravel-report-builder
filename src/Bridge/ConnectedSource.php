@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $data_source_id
  * @property string $source_key
- * @property ?int $tenant_id
+ * @property ?string $tenant_id
  * @property ?int $created_by
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
@@ -29,7 +29,6 @@ class ConnectedSource extends BaseModel
 
     protected $casts = [
         'data_source_id' => 'integer',
-        'tenant_id' => 'integer',
         'created_by' => 'integer',
     ];
 

@@ -8,6 +8,7 @@ use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use ElgiborSolution\AdvancedReports\Bridge\ConnectedSource;
 use ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge;
+use ElgiborSolution\AdvancedReports\Security\TenantScope;
 use ElgiborSolution\Support\Tenancy\TenantResolver;
 use ESolution\DataSources\Models\DataSource;
 use Illuminate\Http\JsonResponse;
@@ -48,7 +49,7 @@ class DataSourceBridgeController
         $key = $this->bridge->connect(
             dataSourceId: $dataSourceId,
             // Tenant comes from the TenantResolver (authorized), never from the request body.
-            tenantId: ($tenant = app(TenantResolver::class)->current($request)) !== null ? (int) $tenant : null,
+            tenantId: TenantScope::key(app(TenantResolver::class)->current($request)),
             userId: $request->user()?->getAuthIdentifier() ? (int) $request->user()->getAuthIdentifier() : null,
         );
 
@@ -83,7 +84,7 @@ class DataSourceBridgeController
     /**
      * List all connected dynamic sources.
      */
-    #[ApiResponse(200, 'Connected sources.', type: 'array{data: list<array{id: int, source_key: string, data_source_id: int, data_source_name: string|null, table_name: string|null, use_custom_query: bool, tenant_id: int|null, created_by: int|null, connected_at: string|null}>}')]
+    #[ApiResponse(200, 'Connected sources.', type: 'array{data: list<array{id: int, source_key: string, data_source_id: int, data_source_name: string|null, table_name: string|null, use_custom_query: bool, tenant_id: string|null, created_by: int|null, connected_at: string|null}>}')]
     public function listDynamic(): JsonResponse
     {
         $connected = $this->bridge->listConnected();

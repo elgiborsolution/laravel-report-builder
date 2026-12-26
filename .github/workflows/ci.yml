@@ -84,4 +84,4 @@ jobs:
           tools: composer:v2
       - run: composer require --dev --no-update "orchestra/testbench:^11.0"
       - run: composer update --prefer-dist --no-interaction --no-progress
-      - run: vendor/bin/pest tests/Feature/DecimalParameterTest.php tests/Feature/ExactDecimalExportTest.php
+      - run: vendor/bin/pest tests/Feature/DecimalParameterTest.php tests/Feature/ExactDecimalExportTest.php tests/Feature/StringTenantKeysTest.php

@@ -377,7 +377,7 @@
                     },
                     "tenant_id": {
                         "type": [
-                            "integer",
+                            "string",
                             "null"
                         ]
                     },
@@ -3015,7 +3015,7 @@
                                                     },
                                                     "tenant_id": {
                                                         "type": [
-                                                            "integer",
+                                                            "string",
                                                             "null"
                                                         ]
                                                     },

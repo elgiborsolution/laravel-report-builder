@@ -56,14 +56,28 @@ class TenantScope implements Scope
      * Explicit tenants come first: the `advanced-reports.tenant` binding (set per schedule run),
      * then TenantResolver::current() (a runAs() tenant, an authorized X-Tenant, the user's tenant).
      */
-    public function resolveTenantId(): mixed
+    public function resolveTenantId(): ?string
     {
         if ($this->container->bound('advanced-reports.tenant')) {
-            return $this->container->make('advanced-reports.tenant');
+            return self::key($this->container->make('advanced-reports.tenant'));
         }
 
         // Scoped binding: resolve per call, never keep it (it carries runAs() state).
-        return $this->container->make(TenantResolver::class)->current();
+        return self::key($this->container->make(TenantResolver::class)->current());
+    }
+
+    /**
+     * Tenant keys are strings end to end (an int 5 becomes "5"): the columns are varchar and PostgreSQL rejects
+     * varchar = integer, so a tenant is always bound as a string.
+     */
+    public static function key(mixed $tenant): ?string
+    {
+        if (! is_scalar($tenant)) {
+            return null;
+        }
+        $tenant = trim((string) $tenant);
+
+        return $tenant === '' ? null : $tenant;
     }
 
     public function remove(Builder $builder, Model $model): void
