@@ -2,7 +2,7 @@
     "name": "elgibor-solution/laravel-report-builder",
     "description": "A metadata-driven dynamic reporting engine for Laravel — definitions, sources, parameters, filters, grouping, aggregates, formulas, drilldowns, subreports, and HTML/PDF/Excel/CSV/JSON output.",
     "type": "library",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "keywords": [
         "laravel",
         "reports",
