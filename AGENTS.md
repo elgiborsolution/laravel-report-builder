@@ -34,6 +34,8 @@ php artisan migrate
   - `definition(array|ReportDefinition $definition): ReportDefinition`, `authorize(string $ability, Report $report, ?Authenticatable $user): void`
 - `Sources\ReportSource` (abstract, implements `Contracts\ReportSourceContract`): implement `key()`, `label()`,
   `defineFields()`, optional `defineParameters()`, and `query(array $parameters = []): Builder`. Generate with `php artisan make:report-source Name`.
+  The engine adds no tenant filter to `query()`: in multi-tenant apps the source must filter by
+  `app(Security\TenantScope::class)->resolveTenantId()` itself and return no rows when it is null (fail closed).
 - Contracts: `ReportSourceContract`, `ReportRenderer`, `ReportExporter`, `ExpressionEvaluator`.
 - `Engine\ReportResult` (`toArray()`, `project(array $row)`): run output.
 - Models: `Report` (route key = UUID), `ReportRun`, `ReportExport`, `ReportSnapshot`, `ReportSchedule`, `ReportPermission` (per-report grant rows: view|edit|run|export|delete).
@@ -74,7 +76,7 @@ Policy `X` = `ReportPolicy::X`: allowed for the creator, public reports (view/ru
 ## Config (`config/advanced-reports.php`)
 
 - `database`: connection and table prefix (`advanced_report_`).
-- `security`: `require_source_registration`, `enforce_permissions` (policy checks), `enforce_tenant_scope`, `tenant_column`, `tenant_resolver`, `server_parameters` (server-filled custom-SQL placeholders).
+- `security`: `require_source_registration`, `enforce_permissions` (policy checks), `enforce_tenant_scope` + `tenant_column` (global scope on the package's own `BelongsToTenant` models only: `Report`, `ReportRun`, `ReportExport`, `ReportSnapshot`, `ReportSchedule`; not applied to source queries), `tenant_resolver`, `server_parameters` (server-filled custom-SQL placeholders).
 - `permissions`: key → ability name map (below); missing keys fall back to package defaults.
 - `renderers`: format → renderer class (`html`, `json`, `csv`, `pdf`, `xlsx`).
 - `pdf`: driver (`dompdf`, `browsershot`, `custom`) and paper options.
@@ -129,7 +131,7 @@ Use `Event::fake([ReportCompleted::class, ...])` and `Queue::fake()` for queued 
 - Formulas run in a restricted Symfony ExpressionLanguage (no `constant()`/`enum()`/`matches`/`..`/`**`/member access, 500-char cap).
 - `decimal` parameters/values are exact strings, never floats (bound as strings; exports keep exact digits).
 - Permissions are 3-segment `Module.Resource.Action` names from config; route guards and policies read them via `Support\Permissions`.
-- Tenant scoping fails closed (tenant-less user sees nothing without `Reports.Tenants.ViewAll`); the dynamic-source tenant comes from the authenticated user, never request input; `server_parameters` placeholders are always server-filled.
+- Tenant scoping fails closed (tenant-less user sees nothing without `Reports.Tenants.ViewAll`) and covers only the package's `BelongsToTenant` models; registered custom sources filter by tenant themselves and fail closed; the dynamic-source tenant comes from the authenticated user, never request input; `server_parameters` placeholders are always server-filled.
 - Dynamic (form-builder) sources pass through the data source's own middlewares on preview/run/export.
 - Schedules: each slot is claimed atomically and runs under a per-schedule lock; the job runs as the owner and is skipped if the owner can no longer export. Runs are not retried.
 - Released migrations are immutable: schema changes go in a new migration with rerun-safe guards.

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.2.1] - 2026-12-26
+
+### Documentation
+- README / AGENTS.md: `security.enforce_tenant_scope` and `tenant_column` scope only the package's own
+  `BelongsToTenant` models; registered custom sources must filter `query()` by tenant themselves and fail closed
+  (example using `TenantScope::resolveTenantId()`).
+
 ## [2.2.0] - 2026-12-26
 
 ### Added
