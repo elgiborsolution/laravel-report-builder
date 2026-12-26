@@ -33,11 +33,19 @@ abstract class TestCase extends BaseTestCase
     {
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
         $app['config']->set('database.default', 'testing');
-        $app['config']->set('database.connections.testing', [
+        // DB_CONNECTION=pgsql|mysql runs against a real server (CI type checks); default is in-memory SQLite.
+        $driver = env('DB_CONNECTION', 'sqlite');
+        $app['config']->set('database.connections.testing', $driver === 'sqlite' ? [
             'driver' => 'sqlite',
             'database' => ':memory:',
             'prefix' => '',
-        ]);
+        ] : array_merge($app['config']->get("database.connections.{$driver}"), [
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT'),
+            'database' => env('DB_DATABASE', 'testing'),
+            'username' => env('DB_USERNAME'),
+            'password' => env('DB_PASSWORD', ''),
+        ]));
 
         // Package default route middleware is ['api', 'auth:api']: give tests an api guard.
         $app['config']->set('auth.guards.api', ['driver' => 'session', 'provider' => 'users']);
@@ -60,6 +68,11 @@ abstract class TestCase extends BaseTestCase
 
         Gate::before(fn ($user, string $ability) => str_starts_with($ability, 'Reports.')
             && ($this->grantAllPermissions || in_array($ability, $this->grantedAbilities, true)) ? true : null);
+
+        if (\DB::getDriverName() !== 'sqlite' && ! Schema::hasTable('users')) {
+            // Real servers enforce the created_by foreign key (SQLite does not).
+            Schema::create('users', fn ($table) => $table->id());
+        }
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 

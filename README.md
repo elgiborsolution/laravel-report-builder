@@ -90,7 +90,7 @@ use ElgiborSolution\AdvancedReports\Facades\AdvancedReports;
 AdvancedReports::registerSource(\App\Reports\Sources\SalesOrderReportSource::class);
 ```
 
-Fields support the existing types `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `json`; they can be sortable, filterable, aggregatable, hidden, and formatted. Parameters support `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `array`.
+Fields support the existing types `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `json`; they can be sortable, filterable, aggregatable, hidden, and formatted. Parameters support `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `array`. `decimal` parameters must be plain decimal numbers (`-1234.50`; no exponent, NaN/INF or separators) and are bound as exact strings, never floats.
 
 ## Report definitions and execution
 

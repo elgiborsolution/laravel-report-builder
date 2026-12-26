@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-26
+
+### Fixed
+- `decimal` report parameters are no longer cast to float before binding. They are validated as plain decimal strings (optional `-`, digits, optional fraction; no exponent, NaN/INF, thousands or other separators) and bound as strings, so a filter such as `= 123456789012345.67` matches exactly on MySQL and PostgreSQL. Invalid values throw `DefinitionInvalidException` (preview returns 422).
+
+### Added
+- CI runs the decimal-parameter tests on PostgreSQL 16 and MySQL 8 (`DB_CONNECTION=pgsql|mysql` in the test suite).
+
 ## [2.0.0] - 2026-12-25
 
 ### Security

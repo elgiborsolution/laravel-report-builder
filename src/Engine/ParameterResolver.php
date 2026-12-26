@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Engine;
 
+use ElgiborSolution\AdvancedReports\Exceptions\DefinitionInvalidException;
+
 /**
  * Resolves parameter values:
  *  - merges definition defaults with provided runtime values
@@ -28,7 +30,7 @@ final class ParameterResolver
             $value = $provided[$name] ?? $param['default'] ?? null;
 
             $value = $this->resolver->setParams($provided)->resolve($value);
-            $value = $this->coerce($value, $param['type'] ?? 'string');
+            $value = $this->coerce($value, $param['type'] ?? 'string', (string) $name);
 
             $resolved[$name] = $value;
         }
@@ -36,7 +38,7 @@ final class ParameterResolver
         return $resolved;
     }
 
-    protected function coerce(mixed $value, string $type): mixed
+    protected function coerce(mixed $value, string $type, string $name = ''): mixed
     {
         if ($value === null) {
             return null;
@@ -44,11 +46,32 @@ final class ParameterResolver
 
         return match ($type) {
             'integer' => (int) $value,
-            'decimal' => (float) $value,
+            'decimal' => $this->plainDecimal($value, $name),
             'boolean' => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $value,
             'date', 'datetime' => $value instanceof \DateTimeInterface ? $value : \Carbon\Carbon::parse($value),
             'array' => is_array($value) ? $value : [$value],
             default => $value,
         };
+    }
+
+    /**
+     * Plain decimal string (no exponent, separators, NaN/INF), bound as-is so no digit is lost
+     * to float; MySQL and PostgreSQL compare it to decimal/numeric columns exactly.
+     */
+    protected function plainDecimal(mixed $value, string $name): string
+    {
+        $string = match (true) {
+            is_int($value) => (string) $value,
+            // JSON numbers arrive as float: fixed notation, never "1.0E+14"
+            is_float($value) && is_finite($value) => rtrim(rtrim(sprintf('%.10F', $value), '0'), '.'),
+            is_string($value) => trim($value),
+            default => '',
+        };
+
+        if (! preg_match('/^-?\d+(\.\d+)?$/', $string)) {
+            throw new DefinitionInvalidException(["Parameter [{$name}] must be a plain decimal number (e.g. 1234.50)."], 'Invalid report parameter');
+        }
+
+        return $string;
     }
 }
