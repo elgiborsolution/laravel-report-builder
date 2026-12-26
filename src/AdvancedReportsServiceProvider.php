@@ -25,6 +25,8 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/advanced-reports.php', 'advanced-reports');
+        // Stale config only warns while our own install command runs (any other command throws).
+        LegacyConfig::installCommand('advanced-reports', 'advanced-reports:install');
 
         // Core singletons
         $this->app->singleton(SourceRegistry::class, fn ($app) => new SourceRegistry($app));

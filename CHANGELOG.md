@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Breaking
 See [UPGRADE.md](UPGRADE.md).
-- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.0.
+- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.1.
 - Routes config is flat: `routes.{enabled, prefix, middleware, web}`; `routes.api` and env `ADVANCED_REPORTS_API_ROUTES`
   are removed. Default URLs, names and middleware are unchanged.
 - The tenant comes from laravel-support's `TenantResolver` (the `advanced-reports.tenant` binding is still read

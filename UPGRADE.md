@@ -2,7 +2,7 @@
 
 ## From 2.x to 3.0
 
-Requires elgibor-solution/laravel-support ^1.0 (installed with the package), PHP ^8.3, Laravel 12 or 13.
+Requires elgibor-solution/laravel-support ^1.1 (installed with the package), PHP ^8.3, Laravel 12 or 13.
 
 ### Config
 
@@ -97,9 +97,16 @@ API routes is the envelope (web routes, file downloads and `204` deletes never c
 + HTTP 500 {"status": 500, "message": "Server error.", "data": null, "errors": null}
 ```
 
+- Extra error keys are dropped by the mechanical rule: `source_key` on the 409 "already connected" (list
+  `sources/dynamic` to find it) and `error_id` on a failed preview (it is still logged with the exception).
 - Validation errors keep their field map in `errors`; 401 is `Unauthenticated.`, 403 `This action is unauthorized.`.
 - `PermissionDeniedException::render()` now takes the `Request` (`render(Request $request)`); thrown from your own
   routes it keeps the 2.x body.
+
+### Known limitations
+
+- Tenant keys must be numeric: the package tables store `tenant_id` as `unsignedBigInteger`, so UUID tenant keys
+  (e.g. stancl UUID tenants) stay unsupported, as in 2.x.
 
 ## From 1.x to 2.0
 

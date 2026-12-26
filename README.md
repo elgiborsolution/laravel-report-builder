@@ -6,7 +6,7 @@
 
 - PHP 8.3 or newer.
 - Laravel 12 or 13.
-- `elgibor-solution/laravel-support` ^1.0 (installed automatically: routes, response envelope, tenant resolver).
+- `elgibor-solution/laravel-support` ^1.1 (installed automatically: routes, response envelope, tenant resolver).
 - SQLite, MySQL, PostgreSQL, or another database supported by the configured Laravel connection.
 
 Optional render dependencies:
@@ -80,6 +80,8 @@ switch for every Elgibor package in the app:
 **Tenancy.** The tenant comes from `ElgiborSolution\Support\Tenancy\TenantResolver` (config `elgibor.tenancy`:
 `ELGIBOR_TENANT_USER_ATTRIBUTE`, the `X-Tenant` header, the `elgibor.tenant-access` Gate); see
 [Security notes](#security-notes). `security.tenant_column` names the tenant column of the package tables.
+Known limitation: tenant keys must be numeric (the tables store `tenant_id` as `unsignedBigInteger`); UUID tenant
+keys stay unsupported, as in 2.x.
 
 ## Report sources
 

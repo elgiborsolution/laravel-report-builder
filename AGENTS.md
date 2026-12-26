@@ -15,7 +15,7 @@ php artisan migrate                           # migrations are auto-loaded; inst
 - Tag `advanced-reports` publishes config + migrations + views together.
 - No env key is required. Optional: `barryvdh/laravel-dompdf` (PDF), `maatwebsite/excel` (XLSX),
   `elgibor-solution/laravel-form-builder` (dynamic data-source bridge routes).
-- Requires `elgibor-solution/laravel-support` ^1.0 (PackageRoutes, ApiResponse envelope, TenantResolver, LegacyConfig).
+- Requires `elgibor-solution/laravel-support` ^1.1 (PackageRoutes, ApiResponse envelope, TenantResolver, LegacyConfig).
 - API middleware defaults to `['api', 'auth:api']`; change `routes.middleware` for another guard.
 
 ## Public API
