@@ -90,6 +90,22 @@ use ElgiborSolution\AdvancedReports\Facades\AdvancedReports;
 AdvancedReports::registerSource(\App\Reports\Sources\SalesOrderReportSource::class);
 ```
 
+**Tenant isolation is the source's job.** `security.enforce_tenant_scope` / `tenant_column` scope only the
+package's own models (`Report`, `ReportRun`, `ReportExport`, `ReportSnapshot`, `ReportSchedule`); the engine does not
+add a tenant filter to a registered source's `query()`. In a multi-tenant app every custom source must filter by
+tenant itself and fail closed when no tenant is resolved, e.g. with the package resolver (binding
+`advanced-reports.tenant`, `tenant_resolver`, or the user's `tenant_column`; scheduled runs bind the schedule's tenant):
+
+```php
+public function query(array $parameters = []): Builder
+{
+    $tenant = app(\ElgiborSolution\AdvancedReports\Security\TenantScope::class)->resolveTenantId();
+
+    return \DB::table('sales_orders')
+        ->when($tenant === null, fn ($q) => $q->whereRaw('1 = 0'), fn ($q) => $q->where('tenant_id', $tenant));
+}
+```
+
 Fields support the existing types `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `json`; they can be sortable, filterable, aggregatable, hidden, and formatted. Parameters support `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `array`. `decimal` parameters must be plain decimal numbers (`-1234.50`; no exponent, NaN/INF or separators) and are bound as exact strings, never floats.
 
 ## Report definitions and execution
@@ -233,6 +249,9 @@ grants run and export). The global permissions above grant the action on every r
   included, are limited to the current tenant (binding `advanced-reports.tenant`, `tenant_resolver`,
   or the user's `tenant_column`). Fail closed: an authenticated user without a tenant sees nothing
   unless granted `Reports.Tenants.ViewAll`. Console/queue work without a user is unscoped.
+  This scope covers only the package's own models (`BelongsToTenant`), not report data: registered custom
+  sources must filter their `query()` by tenant and fail closed themselves (see
+  [Report sources](#report-sources) example).
 
 ## Scheduling
 
