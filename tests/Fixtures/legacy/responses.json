@@ -1,0 +1,214 @@
+{
+    "unauthenticated_401": {
+        "status": 401,
+        "body": "{\"message\":\"Unauthenticated.\"}"
+    },
+    "sources_index_200": {
+        "status": 200,
+        "body": "{\"data\":[{\"key\":\"sales_orders\",\"label\":\"Sales Orders\",\"description\":\"All sales orders with customer and amount.\",\"field_count\":4,\"parameter_count\":2}]}"
+    },
+    "sources_schema_200": {
+        "status": 200,
+        "body": "{\"source\":{\"key\":\"sales_orders\",\"label\":\"Sales Orders\",\"description\":\"All sales orders with customer and amount.\"},\"fields\":[{\"key\":\"order_number\",\"label\":\"Order No\",\"type\":\"string\",\"sortable\":true,\"filterable\":true,\"aggregatable\":false,\"hidden\":false,\"format\":null,\"description\":null},{\"key\":\"order_date\",\"label\":\"Order Date\",\"type\":\"date\",\"sortable\":true,\"filterable\":true,\"aggregatable\":false,\"hidden\":false,\"format\":null,\"description\":null},{\"key\":\"customer_name\",\"label\":\"Customer\",\"type\":\"string\",\"sortable\":true,\"filterable\":true,\"aggregatable\":false,\"hidden\":false,\"format\":null,\"description\":null},{\"key\":\"total_amount\",\"label\":\"Amount\",\"type\":\"decimal\",\"sortable\":true,\"filterable\":true,\"aggregatable\":true,\"hidden\":false,\"format\":null,\"description\":null}],\"parameters\":[{\"name\":\"date_from\",\"type\":\"date\",\"required\":true,\"default\":null,\"allowed_values\":null,\"description\":null},{\"name\":\"date_to\",\"type\":\"date\",\"required\":true,\"default\":null,\"allowed_values\":null,\"description\":null}],\"operators\":[\"=\",\"==\",\"!=\",\"<>\",\"<\",\"<=\",\">\",\">=\",\"like\",\"not like\",\"ilike\",\"in\",\"not in\",\"between\",\"not between\",\"is null\",\"is not null\",\"date\",\"month\",\"year\"],\"aggregate_functions\":[\"sum\",\"avg\",\"min\",\"max\",\"count\"],\"formats\":[\"string\",\"integer\",\"decimal\",\"currency\",\"percentage\",\"date\",\"datetime\",\"boolean\"]}"
+    },
+    "sources_schema_404": {
+        "status": 404,
+        "body": "{\"message\":\"Source [nope] is not registered.\"}"
+    },
+    "sources_designer_schema_200": {
+        "status": 200,
+        "body": "{\"source\":{\"key\":\"sales_orders\",\"label\":\"Sales Orders\",\"description\":\"All sales orders with customer and amount.\"},\"fields\":[{\"key\":\"order_number\",\"label\":\"Order No\",\"type\":\"string\",\"sortable\":true,\"filterable\":true,\"aggregatable\":false,\"hidden\":false,\"format\":null,\"description\":null},{\"key\":\"order_date\",\"label\":\"Order Date\",\"type\":\"date\",\"sortable\":true,\"filterable\":true,\"aggregatable\":false,\"hidden\":false,\"format\":null,\"description\":null},{\"key\":\"customer_name\",\"label\":\"Customer\",\"type\":\"string\",\"sortable\":true,\"filterable\":true,\"aggregatable\":false,\"hidden\":false,\"format\":null,\"description\":null},{\"key\":\"total_amount\",\"label\":\"Amount\",\"type\":\"decimal\",\"sortable\":true,\"filterable\":true,\"aggregatable\":true,\"hidden\":false,\"format\":null,\"description\":null}],\"parameters\":[{\"name\":\"date_from\",\"type\":\"date\",\"required\":true,\"default\":null,\"allowed_values\":null,\"description\":null},{\"name\":\"date_to\",\"type\":\"date\",\"required\":true,\"default\":null,\"allowed_values\":null,\"description\":null}],\"operators\":[\"=\",\"==\",\"!=\",\"<>\",\"<\",\"<=\",\">\",\">=\",\"like\",\"not like\",\"ilike\",\"in\",\"not in\",\"between\",\"not between\",\"is null\",\"is not null\",\"date\",\"month\",\"year\"],\"aggregate_functions\":[\"sum\",\"avg\",\"min\",\"max\",\"count\"],\"formats\":[\"string\",\"integer\",\"decimal\",\"currency\",\"percentage\",\"date\",\"datetime\",\"boolean\"],\"field_categories\":{\"_root\":[\"order_number\",\"order_date\",\"customer_name\",\"total_amount\"]},\"compatible_operators\":{\"order_number\":[\"equals\",\"not_equals\",\"contains\",\"not_contains\",\"starts_with\",\"ends_with\",\"is_null\",\"is_not_null\"],\"order_date\":[\"equals\",\"not_equals\",\"before\",\"after\",\"between\",\"is_null\",\"is_not_null\"],\"customer_name\":[\"equals\",\"not_equals\",\"contains\",\"not_contains\",\"starts_with\",\"ends_with\",\"is_null\",\"is_not_null\"],\"total_amount\":[\"equals\",\"not_equals\",\"greater_than\",\"less_than\",\"greater_or_equal\",\"less_or_equal\",\"between\",\"is_null\",\"is_not_null\"]},\"suggested_aggregates\":{\"total_amount\":[\"sum\",\"avg\",\"min\",\"max\",\"count\",\"count_distinct\"]},\"available_formats\":{\"order_number\":[\"string\",\"uppercase\",\"lowercase\",\"capitalize\"],\"order_date\":[\"date\",\"date_short\",\"date_long\",\"relative\"],\"customer_name\":[\"string\",\"uppercase\",\"lowercase\",\"capitalize\"],\"total_amount\":[\"decimal\",\"number\",\"currency\",\"percentage\"]}}"
+    },
+    "sources_designer_schema_404": {
+        "status": 404,
+        "body": "{\"message\":\"Source [nope] is not registered.\"}"
+    },
+    "bridge_available_200": {
+        "status": 200,
+        "body": "{\"data\":[{\"id\":1,\"name\":\"Orders\",\"table_name\":\"sales_orders\",\"use_custom_query\":false,\"column_count\":3,\"parameter_count\":0}]}"
+    },
+    "bridge_connect_422": {
+        "status": 422,
+        "body": "{\"message\":\"The data source id field is required.\",\"errors\":{\"data_source_id\":[\"The data source id field is required.\"]}}"
+    },
+    "bridge_connect_201": {
+        "status": 201,
+        "body": "{\"message\":\"Data source connected successfully.\",\"source_key\":\"dynamic:1\"}"
+    },
+    "bridge_connect_409": {
+        "status": 409,
+        "body": "{\"message\":\"Data source is already connected.\",\"source_key\":\"dynamic:1\"}"
+    },
+    "bridge_dynamic_200": {
+        "status": 200,
+        "body": "{\"data\":[{\"id\":1,\"source_key\":\"dynamic:1\",\"data_source_id\":1,\"data_source_name\":\"Orders\",\"table_name\":\"sales_orders\",\"use_custom_query\":false,\"tenant_id\":null,\"created_by\":1,\"connected_at\":\"2026-12-01T10:00:00+00:00\"}]}"
+    },
+    "bridge_disconnect_404": {
+        "status": 404,
+        "body": "{\"message\":\"Connected source [dynamic:999] not found.\"}"
+    },
+    "bridge_disconnect_200": {
+        "status": 200,
+        "body": "{\"message\":\"Data source disconnected successfully.\"}"
+    },
+    "reports_store_422": {
+        "status": 422,
+        "body": "{\"message\":\"The name field is required. (and 2 more errors)\",\"errors\":{\"name\":[\"The name field is required.\"],\"code\":[\"The code field is required.\"],\"data_source\":[\"The data source field is required.\"]}}"
+    },
+    "reports_store_201": {
+        "status": 201,
+        "body": "{\"data\":{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Sales\",\"code\":\"sales\",\"description\":null,\"data_source\":\"sales_orders\",\"is_public\":null,\"is_active\":null,\"created_by\":1,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"updated_at\":\"2026-12-01T10:00:00+00:00\",\"runs_count\":0}}"
+    },
+    "reports_index_200": {
+        "status": 200,
+        "body": "{\"data\":[{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Sales\",\"code\":\"sales\",\"description\":null,\"data_source\":\"sales_orders\",\"is_public\":false,\"is_active\":true,\"created_by\":1,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"updated_at\":\"2026-12-01T10:00:00+00:00\"}],\"links\":{\"first\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/reports?page=1\",\"last\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/reports?page=1\",\"prev\":null,\"next\":null},\"meta\":{\"current_page\":1,\"from\":1,\"last_page\":1,\"links\":[{\"url\":null,\"label\":\"&laquo; Previous\",\"page\":null,\"active\":false},{\"url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/reports?page=1\",\"label\":\"1\",\"page\":1,\"active\":true},{\"url\":null,\"label\":\"Next &raquo;\",\"page\":null,\"active\":false}],\"path\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/reports\",\"per_page\":20,\"to\":1,\"total\":1}}"
+    },
+    "reports_show_200": {
+        "status": 200,
+        "body": "{\"data\":{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Sales\",\"code\":\"sales\",\"description\":null,\"data_source\":\"sales_orders\",\"is_public\":false,\"is_active\":true,\"created_by\":1,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"updated_at\":\"2026-12-01T10:00:00+00:00\",\"runs_count\":0,\"exports_count\":0}}"
+    },
+    "reports_show_404": {
+        "status": 404,
+        "body": "{\n    \"message\": \"No query results for model [ElgiborSolution\\\\AdvancedReports\\\\Models\\\\Report].\"\n}"
+    },
+    "reports_update_200": {
+        "status": 200,
+        "body": "{\"data\":{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Sales 2\",\"code\":\"sales\",\"description\":null,\"data_source\":\"sales_orders\",\"is_public\":false,\"is_active\":true,\"created_by\":1,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"updated_at\":\"2026-12-01T10:00:00+00:00\"}}"
+    },
+    "reports_update_422": {
+        "status": 422,
+        "body": "{\"message\":\"The name field must be a string.\",\"errors\":{\"name\":[\"The name field must be a string.\"]}}"
+    },
+    "preview_200": {
+        "status": 200,
+        "body": "{\"columns\":[{\"field\":\"order_number\",\"label\":\"Order\"},{\"field\":\"total_amount\",\"label\":\"Amount\"}],\"rows\":[{\"order_number\":\"SO-001\",\"total_amount\":1000},{\"order_number\":\"SO-002\",\"total_amount\":5000},{\"order_number\":\"SO-003\",\"total_amount\":2000}],\"aggregates\":[],\"groups\":[],\"row_count\":3,\"truncated\":false,\"metadata\":{\"row_count\":3,\"truncated\":false}}"
+    },
+    "preview_422_definition": {
+        "status": 422,
+        "body": "{\"message\":\"The report definition is invalid.: Column references unknown field [nope].\"}"
+    },
+    "preview_inline_200": {
+        "status": 200,
+        "body": "{\"columns\":[{\"field\":\"order_number\",\"label\":\"Order\"},{\"field\":\"total_amount\",\"label\":\"Amount\"}],\"rows\":[{\"order_number\":\"SO-001\",\"total_amount\":1000},{\"order_number\":\"SO-002\",\"total_amount\":5000},{\"order_number\":\"SO-003\",\"total_amount\":2000}],\"aggregates\":[],\"groups\":[],\"row_count\":3,\"truncated\":false,\"metadata\":{\"row_count\":3,\"truncated\":false}}"
+    },
+    "preview_inline_422": {
+        "status": 422,
+        "body": "{\"message\":\"The definition field is required. (and 1 more error)\",\"errors\":{\"definition\":[\"The definition field is required.\"],\"definition.data_source\":[\"The definition.data source field is required.\"]}}"
+    },
+    "run_200_metadata": {
+        "status": 200,
+        "body": "{\"run\":{\"uuid\":\"00000000-0000-4000-8000-000000000003\",\"report_id\":1,\"status\":\"completed\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"row_count\":3,\"summary\":{\"aggregates\":[]},\"started_at\":\"2026-12-01T10:00:00+00:00\",\"finished_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":null,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"0\":{}},\"metadata\":{\"run_id\":2,\"row_count\":3},\"columns\":[{\"field\":\"order_number\",\"label\":\"Order\"},{\"field\":\"total_amount\",\"label\":\"Amount\"}],\"row_count\":3,\"aggregates\":[],\"drilldowns\":[]}"
+    },
+    "run_200_json": {
+        "status": 200,
+        "body": "{\"metadata\":{\"run_id\":3,\"row_count\":3,\"report\":{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"code\":\"sales\",\"name\":\"Sales 2\",\"data_source\":\"sales_orders\"},\"generated_at\":\"2026-12-01T10:00:00+00:00\"},\"parameters\":[],\"columns\":[{\"field\":\"order_number\",\"label\":\"Order\",\"type\":\"string\",\"format\":null},{\"field\":\"total_amount\",\"label\":\"Amount\",\"type\":\"string\",\"format\":null}],\"rows\":[{\"order_number\":\"SO-001\",\"total_amount\":1000},{\"order_number\":\"SO-002\",\"total_amount\":5000},{\"order_number\":\"SO-003\",\"total_amount\":2000}],\"groups\":[],\"aggregates\":[],\"formulas\":[],\"drilldowns\":[],\"conditional_formatting\":[],\"layout\":null}"
+    },
+    "run_422": {
+        "status": 422,
+        "body": "{\"message\":\"The selected format is invalid.\",\"errors\":{\"format\":[\"The selected format is invalid.\"]}}"
+    },
+    "runs_index_200": {
+        "status": 200,
+        "body": "[{\"uuid\":\"00000000-0000-4000-8000-000000000002\",\"report_id\":1,\"status\":\"completed\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"row_count\":3,\"summary\":{\"aggregates\":[]},\"started_at\":\"2026-12-01T10:00:00+00:00\",\"finished_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":null,\"created_at\":\"2026-12-01T10:00:00+00:00\"},{\"uuid\":\"00000000-0000-4000-8000-000000000003\",\"report_id\":1,\"status\":\"completed\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"row_count\":3,\"summary\":{\"aggregates\":[]},\"started_at\":\"2026-12-01T10:00:00+00:00\",\"finished_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":null,\"created_at\":\"2026-12-01T10:00:00+00:00\"},{\"uuid\":\"00000000-0000-4000-8000-000000000004\",\"report_id\":1,\"status\":\"completed\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"row_count\":3,\"summary\":{\"aggregates\":[]},\"started_at\":\"2026-12-01T10:00:00+00:00\",\"finished_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":null,\"created_at\":\"2026-12-01T10:00:00+00:00\"}]"
+    },
+    "runs_show_200": {
+        "status": 200,
+        "body": "{\"data\":{\"uuid\":\"00000000-0000-4000-8000-000000000002\",\"report_id\":1,\"status\":\"completed\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"row_count\":3,\"summary\":{\"aggregates\":[]},\"started_at\":\"2026-12-01T10:00:00+00:00\",\"finished_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":null,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"report\":{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Sales 2\",\"code\":\"sales\",\"description\":null,\"data_source\":\"sales_orders\",\"is_public\":false,\"is_active\":true,\"created_by\":1,\"created_at\":\"2026-12-01T10:00:00+00:00\",\"updated_at\":\"2026-12-01T10:00:00+00:00\"}}}"
+    },
+    "runs_show_404": {
+        "status": 404,
+        "body": "{\n    \"message\": \"No query results for model [ElgiborSolution\\\\AdvancedReports\\\\Models\\\\ReportRun].\"\n}"
+    },
+    "export_200_json": {
+        "status": 200,
+        "body": "{\"metadata\":{\"run_id\":4,\"row_count\":3,\"report\":{\"uuid\":\"00000000-0000-4000-8000-000000000001\",\"code\":\"sales\",\"name\":\"Sales 2\",\"data_source\":\"sales_orders\"},\"generated_at\":\"2026-12-01T10:00:00+00:00\"},\"parameters\":[],\"columns\":[{\"field\":\"order_number\",\"label\":\"Order\",\"type\":\"string\",\"format\":null},{\"field\":\"total_amount\",\"label\":\"Amount\",\"type\":\"string\",\"format\":null}],\"rows\":[{\"order_number\":\"SO-001\",\"total_amount\":1000},{\"order_number\":\"SO-002\",\"total_amount\":5000},{\"order_number\":\"SO-003\",\"total_amount\":2000}],\"groups\":[],\"aggregates\":[],\"formulas\":[],\"drilldowns\":[],\"conditional_formatting\":[],\"layout\":null}"
+    },
+    "export_422": {
+        "status": 422,
+        "body": "{\"message\":\"The selected format is invalid.\",\"errors\":{\"format\":[\"The selected format is invalid.\"]}}"
+    },
+    "export_202_queued": {
+        "status": 202,
+        "body": "{\"message\":\"Export queued.\",\"export_uuid\":\"00000000-0000-4000-8000-000000000006\",\"status\":\"pending\"}"
+    },
+    "exports_show_200": {
+        "status": 200,
+        "body": "{\"uuid\":\"00000000-0000-4000-8000-000000000006\",\"status\":\"completed\",\"format\":\"csv\",\"file_path\":\"advanced-reports\\/exports\\/sales-2_2026-12-01_100000.csv\",\"disk\":\"local\",\"completed_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":null}"
+    },
+    "exports_show_404": {
+        "status": 404,
+        "body": "{\n    \"message\": \"No query results for model [ElgiborSolution\\\\AdvancedReports\\\\Models\\\\ReportExport].\"\n}"
+    },
+    "exports_download_409": {
+        "status": 409,
+        "body": "{\"message\":\"Export file is not ready.\"}"
+    },
+    "exports_download_404": {
+        "status": 404,
+        "body": "{\"message\":\"Export file not found on disk.\"}"
+    },
+    "exports_show_200_failed": {
+        "status": 200,
+        "body": "{\"uuid\":\"00000000-0000-4000-8000-000000000006\",\"status\":\"failed\",\"format\":\"csv\",\"file_path\":\"missing.csv\",\"disk\":\"local\",\"completed_at\":\"2026-12-01T10:00:00+00:00\",\"error_message\":\"Export failed.\"}"
+    },
+    "schedules_store_422": {
+        "status": 422,
+        "body": "{\"message\":\"The name field is required. (and 3 more errors)\",\"errors\":{\"name\":[\"The name field is required.\"],\"cron_expression\":[\"The cron expression field is required.\"],\"format\":[\"The format field is required.\"],\"recipients\":[\"The recipients field is required.\"]}}"
+    },
+    "schedules_store_201": {
+        "status": 201,
+        "body": "{\"data\":{\"id\":1,\"uuid\":\"00000000-0000-4000-8000-000000000009\",\"report_id\":1,\"user_id\":1,\"tenant_id\":null,\"name\":\"Daily\",\"cron_expression\":\"0 7 * * *\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"format\":\"csv\",\"recipients\":[\"boss@example.com\"],\"is_active\":true,\"last_run_at\":null,\"next_run_at\":null,\"created_at\":\"2026-12-01T10:00:00.000000Z\",\"updated_at\":\"2026-12-01T10:00:00.000000Z\",\"timezone\":null,\"last_status\":null,\"last_error_id\":null,\"last_export_id\":null}}"
+    },
+    "schedules_store_404": {
+        "status": 404,
+        "body": "{\n    \"message\": \"No query results for model [ElgiborSolution\\\\AdvancedReports\\\\Models\\\\Report].\"\n}"
+    },
+    "schedules_index_200": {
+        "status": 200,
+        "body": "{\"current_page\":1,\"data\":[{\"id\":1,\"uuid\":\"00000000-0000-4000-8000-000000000009\",\"report_id\":1,\"user_id\":1,\"tenant_id\":null,\"name\":\"Daily\",\"cron_expression\":\"0 7 * * *\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"format\":\"csv\",\"recipients\":[\"boss@example.com\"],\"is_active\":true,\"last_run_at\":null,\"next_run_at\":null,\"created_at\":\"2026-12-01T10:00:00.000000Z\",\"updated_at\":\"2026-12-01T10:00:00.000000Z\",\"timezone\":null,\"last_status\":null,\"last_error_id\":null,\"last_export_id\":null}],\"first_page_url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules?page=1\",\"from\":1,\"last_page\":1,\"last_page_url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules?page=1\",\"links\":[{\"url\":null,\"label\":\"&laquo; Previous\",\"page\":null,\"active\":false},{\"url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules?page=1\",\"label\":\"1\",\"page\":1,\"active\":true},{\"url\":null,\"label\":\"Next &raquo;\",\"page\":null,\"active\":false}],\"next_page_url\":null,\"path\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules\",\"per_page\":20,\"prev_page_url\":null,\"to\":1,\"total\":1}"
+    },
+    "schedules_show_200": {
+        "status": 200,
+        "body": "{\"data\":{\"id\":1,\"uuid\":\"00000000-0000-4000-8000-000000000009\",\"report_id\":1,\"user_id\":1,\"tenant_id\":null,\"name\":\"Daily\",\"cron_expression\":\"0 7 * * *\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"format\":\"csv\",\"recipients\":[\"boss@example.com\"],\"is_active\":true,\"last_run_at\":null,\"next_run_at\":null,\"created_at\":\"2026-12-01T10:00:00.000000Z\",\"updated_at\":\"2026-12-01T10:00:00.000000Z\",\"timezone\":null,\"last_status\":null,\"last_error_id\":null,\"last_export_id\":null}}"
+    },
+    "schedules_update_200": {
+        "status": 200,
+        "body": "{\"data\":{\"id\":1,\"uuid\":\"00000000-0000-4000-8000-000000000009\",\"report_id\":1,\"user_id\":1,\"tenant_id\":null,\"name\":\"Nightly\",\"cron_expression\":\"0 7 * * *\",\"parameters\":{\"date_from\":\"2026-01-01\",\"date_to\":\"2026-12-31\"},\"format\":\"csv\",\"recipients\":[\"boss@example.com\"],\"is_active\":true,\"last_run_at\":null,\"next_run_at\":null,\"created_at\":\"2026-12-01T10:00:00.000000Z\",\"updated_at\":\"2026-12-01T10:00:00.000000Z\",\"timezone\":null,\"last_status\":null,\"last_error_id\":null,\"last_export_id\":null}}"
+    },
+    "schedules_update_422": {
+        "status": 422,
+        "body": "{\"message\":\"The cron expression is invalid.\",\"errors\":{\"cron_expression\":[\"The cron expression is invalid.\"]}}"
+    },
+    "reports_show_403": {
+        "status": 403,
+        "body": "{\"message\":\"This action is unauthorized.\"}"
+    },
+    "reports_store_403": {
+        "status": 403,
+        "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+    },
+    "schedules_show_403": {
+        "status": 403,
+        "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+    },
+    "schedules_index_200_other": {
+        "status": 200,
+        "body": "{\"current_page\":1,\"data\":[],\"first_page_url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules?page=1\",\"from\":null,\"last_page\":1,\"last_page_url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules?page=1\",\"links\":[{\"url\":null,\"label\":\"&laquo; Previous\",\"page\":null,\"active\":false},{\"url\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules?page=1\",\"label\":\"1\",\"page\":1,\"active\":true},{\"url\":null,\"label\":\"Next &raquo;\",\"page\":null,\"active\":false}],\"next_page_url\":null,\"path\":\"http:\\/\\/localhost\\/api\\/advanced-reports\\/schedules\",\"per_page\":20,\"prev_page_url\":null,\"to\":null,\"total\":0}"
+    },
+    "preview_422_failed": {
+        "status": 422,
+        "body": "{\"message\":\"Preview failed.\",\"error_id\":\"00000000-0000-4000-8000-000000000011\"}"
+    },
+    "run_500": {
+        "status": 500,
+        "body": "{\n    \"message\": \"Server Error\"\n}"
+    },
+    "schedules_destroy_204": {
+        "status": 204,
+        "body": ""
+    },
+    "reports_destroy_204": {
+        "status": 204,
+        "body": ""
+    }
+}
