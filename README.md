@@ -4,8 +4,9 @@
 
 ## Requirements
 
-- PHP 8.2 or newer (Laravel 13 requires PHP 8.3+).
+- PHP 8.3 or newer.
 - Laravel 12 or 13.
+- `elgibor-solution/laravel-support` ^1.1 (installed automatically: routes, response envelope, tenant resolver).
 - SQLite, MySQL, PostgreSQL, or another database supported by the configured Laravel connection.
 
 Optional render dependencies:
@@ -23,18 +24,19 @@ composer require elgibor-solution/laravel-report-builder
 php artisan advanced-reports:install
 ```
 
-The service provider is auto-discovered. The installer publishes the configuration, migrations, and views and can run the migrations. They can also be published individually:
-
-```bash
-php artisan vendor:publish --tag=advanced-reports-config
-php artisan vendor:publish --tag=advanced-reports-migrations
-php artisan vendor:publish --tag=advanced-reports-views
-```
-
-Run migrations manually when preferred:
+The service provider is auto-discovered. The installer publishes the configuration and views (existing files are kept
+unless `--force`), lists the permissions to create and prints the next steps. It never migrates: the migrations are
+loaded from the package, so run them yourself:
 
 ```bash
 php artisan migrate
+```
+
+Tags can also be published individually (`advanced-reports-migrations` only if you need to edit the migrations):
+
+```bash
+php artisan vendor:publish --tag=advanced-reports-config
+php artisan vendor:publish --tag=advanced-reports-views
 ```
 
 The migrations create report definitions, runs, exports, snapshots, schedules, permissions, and connected-source records. The reports migration has an optional foreign key to `users.created_by`; applications using that migration should have their users table available first.
@@ -43,7 +45,43 @@ The migrations create report definitions, runs, exports, snapshots, schedules, p
 
 The package uses `config/advanced-reports.php`. It controls the database connection and table prefix, permission and tenant settings, renderer classes, PDF options, synchronous/queued export behavior, cache and row limits, run history, route prefixes/middleware, and designer settings.
 
-The default API prefix is `api/advanced-reports`. API routes are enabled by default; web preview/download routes are disabled by default. Environment variables documented in the configuration file can override these settings, including `ADVANCED_REPORTS_API_PREFIX`, `ADVANCED_REPORTS_WEB_PREFIX`, `ADVANCED_REPORTS_PDF_DRIVER`, `ADVANCED_REPORTS_QUEUE_EXPORTS`, and the security/performance variables.
+Environment variables documented in the configuration file override these settings, including
+`ADVANCED_REPORTS_API_PREFIX`, `ADVANCED_REPORTS_WEB_PREFIX`, `ADVANCED_REPORTS_PDF_DRIVER`,
+`ADVANCED_REPORTS_QUEUE_EXPORTS`, and the security/performance variables.
+
+Routes:
+
+```php
+'routes' => [
+    'enabled' => env('ADVANCED_REPORTS_ROUTES_ENABLED', true),   // API routes (and the web routes with them)
+    'prefix' => env('ADVANCED_REPORTS_API_PREFIX', 'api/advanced-reports'),
+    'middleware' => ['api', 'auth:api'],
+    'web' => [                                                  // HTML preview/download, a plain group
+        'enabled' => env('ADVANCED_REPORTS_WEB_ROUTES', false),
+        'prefix' => env('ADVANCED_REPORTS_WEB_PREFIX', 'advanced-reports'),
+        'middleware' => ['web', 'auth'],
+    ],
+],
+```
+
+**Response envelope.** `ELGIBOR_RESPONSE_ENVELOPE` (config `elgibor.responses.envelope`, from laravel-support) is one
+switch for every Elgibor package in the app:
+
+- `false` (default): the API answers exactly as 2.x (byte-identical bodies and status codes): JsonResources
+  (`{"data": {...}}`), `{data, links, meta}` report pages, raw paginator for schedules, raw arrays for
+  schema/preview/run, `{"message": ...}` errors.
+- `true`: every API route answers `{"status", "message", "data", "errors"}` (+ `meta` on pages): resources are
+  unwrapped into `data`, pages become `data` + `meta {current_page, per_page, total, last_page}`, a confirmation
+  `message` stays the message (`{"message": "Export queued.", "data": {"export_uuid": ..., "status": ...}}`), and every
+  error (validation, 401, 403, 404 `Not found.`, 409, 500 `Server error.` unless `app.debug`) is the envelope with
+  `data: null`. Extra error keys are dropped (`source_key` on the 409 "already connected", `error_id` on a failed
+  preview: find it in the log). Deletes stay `204` without a body, file downloads and the web routes never change.
+
+**Tenancy.** The tenant comes from `ElgiborSolution\Support\Tenancy\TenantResolver` (config `elgibor.tenancy`:
+`ELGIBOR_TENANT_USER_ATTRIBUTE`, the `X-Tenant` header, the `elgibor.tenant-access` Gate); see
+[Security notes](#security-notes). `security.tenant_column` names the tenant column of the package tables.
+Known limitation: tenant keys must be numeric (the tables store `tenant_id` as `unsignedBigInteger`); UUID tenant
+keys stay unsupported, as in 2.x.
 
 ## Report sources
 
@@ -93,8 +131,11 @@ AdvancedReports::registerSource(\App\Reports\Sources\SalesOrderReportSource::cla
 **Tenant isolation is the source's job.** `security.enforce_tenant_scope` / `tenant_column` scope only the
 package's own models (`Report`, `ReportRun`, `ReportExport`, `ReportSnapshot`, `ReportSchedule`); the engine does not
 add a tenant filter to a registered source's `query()`. In a multi-tenant app every custom source must filter by
-tenant itself and fail closed when no tenant is resolved, e.g. with the package resolver (binding
-`advanced-reports.tenant`, `tenant_resolver`, or the user's `tenant_column`; scheduled runs bind the schedule's tenant):
+tenant itself and fail closed when no tenant is resolved. Use `TenantScope::resolveTenantId()`: it returns the
+`advanced-reports.tenant` binding (set per scheduled run), else `TenantResolver::current()` (inside
+`TenantResolver::runAs()` in jobs, the authorized `X-Tenant` or the user's tenant on HTTP). Do not read the tenant from
+the request, the auth guard or `auth()->user()` yourself: schedules and queued exports run without a request user,
+and a long-running worker may still hold the previous job's user:
 
 ```php
 public function query(array $parameters = []): Builder
@@ -153,12 +194,15 @@ $export = AdvancedReports::queueExport('sales', 'pdf');
 
 The manager also exposes `definition`, `resolveReport`, `authorize`, `sources`, `source`, `registerSource`, `fields`, and `listRegisteredSources`. The facade exposes the corresponding report operations shown above.
 
-## HTTP routes and permissions
+## HTTP routes
 
 Machine-readable spec: [`docs/openapi.json`](docs/openapi.json) (OpenAPI 3.1, generated by `composer openapi`; each operation lists its required permission in `x-permission`). Paths use the default prefix; the `sources/dynamic|available|connect|disconnect` bridge routes exist only when laravel-form-builder is installed. Per-report routes (no `x-permission`) are authorized by `ReportPolicy`, described in each operation. The optional web routes (session auth, disabled by default) are not in the spec.
 
 API routes use the prefix `api/advanced-reports` and the middleware `['api', 'auth:api']`
-(`advanced-reports.routes.api.middleware`). Web routes (disabled by default) use `['web', 'auth']`.
+(`advanced-reports.routes.prefix` / `routes.middleware`). Web routes (disabled by default) use `['web', 'auth']`
+(`routes.web.*`). Response shapes: see [Configuration](#configuration) (`ELGIBOR_RESPONSE_ENVELOPE`).
+
+## Permissions
 
 Permissions use the `Module.Resource.Action` format and are configurable under
 `advanced-reports.permissions`. With `elgibor-solution/laravel-authentication` they resolve through
@@ -241,14 +285,19 @@ grants run and export). The global permissions above grant the action on every r
   details are included only when `app.debug` is on.
 - Grouping happens in PHP memory and is capped by `advanced-reports.performance.max_group_rows`
   (default 50,000 rows).
-- The dynamic-source tenant is taken from the authenticated user, never from request input.
+- The tenant (dynamic-source connection, `:tenant_id` placeholder, model scope) comes from the
+  `advanced-reports.tenant` binding or `TenantResolver::current()`, never from the request body. An `X-Tenant`
+  header is honoured on the package API routes only when the user may access that tenant (Gate
+  `elgibor.tenant-access`, else the user's own tenant), otherwise 403.
 - Form-builder custom SQL binds only parameters the data source declares. Placeholders listed in
   `security.server_parameters` (default `tenant_id` => current tenant, `user_id` => current user)
   always get the server value.
 - Tenant scoping is on by default (`enforce_tenant_scope`): reports, runs and exports, public ones
-  included, are limited to the current tenant (binding `advanced-reports.tenant`, `tenant_resolver`,
-  or the user's `tenant_column`). Fail closed: an authenticated user without a tenant sees nothing
-  unless granted `Reports.Tenants.ViewAll`. Console/queue work without a user is unscoped.
+  included, are limited to the current tenant (binding `advanced-reports.tenant`, else
+  `TenantResolver::current()`). An explicit tenant (binding or `runAs()`) always scopes, even for
+  `Reports.Tenants.ViewAll` users. Fail closed: an authenticated user without a tenant sees nothing
+  unless granted `Reports.Tenants.ViewAll`. Console/queue work without a user or tenant is unscoped;
+  queued exports run inside `runAs()` of the export's tenant.
   This scope covers only the package's own models (`BelongsToTenant`), not report data: registered custom
   sources must filter their `query()` by tenant and fail closed themselves (see
   [Report sources](#report-sources) example).
@@ -264,7 +313,9 @@ or change the frequency with `ADVANCED_REPORTS_SCHEDULES_CRON`.
 - Each due slot is claimed atomically (only one runner queues it) and the job holds a per-schedule
   cache lock (`schedules.lock_seconds`), so a schedule never runs twice in parallel across servers.
   Use a cache store that supports locks (redis, database, memcached, dynamodb).
-- The job runs as the schedule owner (the user who created it) inside the schedule's tenant. The owner
+- The job runs as the schedule owner (the user who created it) inside the schedule's tenant (schedule
+  `tenant_id`, else the owner's tenant from the resolver): the `advanced-reports.tenant` binding plus
+  `TenantResolver::runAs()`, so a `Reports.Tenants.ViewAll` owner still exports only that tenant's rows. The owner
   must still hold `Reports.Reports.Export` and be allowed to export the report (policy); otherwise the
   run is skipped and marked `failed`.
 - The export is stored like a queued export (`advanced_report_exports`) and delivered to the
@@ -281,6 +332,19 @@ schedule locked by another worker is recorded as `skipped`.
 Schedule API body (`POST schedules`): `report` (report UUID), `name`, `cron_expression`, optional
 `timezone`, `format` (`csv`, `pdf`, `xlsx`, `json`, `html`), `parameters`, `recipients` (emails),
 `is_active`.
+
+## Events
+
+Plain classes in `ElgiborSolution\AdvancedReports\Events` (listen per class):
+
+| Event | When | Properties |
+|---|---|---|
+| `ReportRunning` | a run starts | `report`, `run`, `parameters` |
+| `ReportCompleted` | a run finished | `report`, `run`, `result` |
+| `ReportFailed` | a run threw | `report`, `run`, `exception` |
+| `ReportExportStarted` | a stored export starts | `report`, `export` |
+| `ReportExportCompleted` | the export file is written | `report`, `export` |
+| `ReportExportFailed` | the export failed | `report`, `export`, `exception` |
 
 ## Customization
 
@@ -302,42 +366,17 @@ php artisan advanced-reports:run-schedules
 ```bash
 composer validate --strict
 composer test
+composer analyse
 ```
 
-The test suite uses Pest on Orchestra Testbench with an in-memory SQLite database.
+The test suite uses Pest on Orchestra Testbench with an in-memory SQLite database. `LegacyResponsesTest` pins every
+JSON response of 2.2.2 (envelope off: byte-identical) and its envelope conversion (envelope on).
 
 ## Upgrading
 
-### To 2.0
-
-- Requires Laravel 12 or 13 (10/11 dropped).
-- API routes now default to `['api', 'auth:api']` and web routes to `['web', 'auth']`. Set
-  `advanced-reports.routes.*.middleware` if your app uses another guard (e.g. `auth:sanctum`).
-- Source endpoints, report creation and inline preview require the permissions listed above. Create
-  them with `authentication:sync-permissions` (or define Gates) and assign them to roles.
-- `ReportPolicy` changed: creators may run/export their own reports, public reports are runnable and
-  exportable by authenticated users, and global permissions apply to any report.
-  `AdvancedReportsManager::run()` now checks the `run` ability (was `view`); export downloads check
-  `export` (was `view`).
-- Preview responses return `row_count` / `truncated` at the top level (also still under `metadata`)
-  and contain only declared columns and formulas.
-- Tenant scoping is enabled by default and fails closed: tenant-less users need
-  `Reports.Tenants.ViewAll` (e.g. super-admins); set `ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE=false` for the old
-  behaviour. Custom SQL placeholders `:tenant_id` / `:user_id` are server-filled; other placeholders
-  must be declared data-source parameters.
-- Formulas, groups and aggregates referencing hidden fields fail validation; result rows contain only
-  non-hidden source fields.
-- Formulas using `constant()`, `enum()`, `matches`, `..`, `**` or member access now fail validation; `now()` and
-  `date()` return ISO-8601 strings instead of Carbon objects.
-- Preview error responses are `{message, error_id}` (plus `detail` in debug) instead of the raw error.
-- Conditional-formatting styles outside the CSS allow-list are dropped. Drilldown `url` targets must
-  be http(s) or start with `/`; parameter values substituted into them are URL-encoded.
-- Run the new migration (`advanced_report_schedules` gets `timezone`, `last_status`, `last_error_id`,
-  `last_export_id`). Active schedules start running once deployed; deactivate any you do not want.
-  `ReportSchedule::markRan()` was removed.
-- The form-builder bridge is optional; `sources/connect` ignores a `tenant_id` input.
-- `ReportSource::field($key)` (lookup) was removed; it collided with the `field()` builder helper.
-  Use `$source->fields()->get($key)`.
+3.0 requires PHP 8.3 and `elgibor-solution/laravel-support`, flattens `routes.api` into `routes`, takes the tenant
+from `TenantResolver` (`security.tenant_resolver` removed) and adds the opt-in response envelope. Removed settings
+fail loudly with `LegacyConfigException`. See [UPGRADE.md](UPGRADE.md) (also the 2.0 notes).
 
 ## License
 

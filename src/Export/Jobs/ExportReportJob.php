@@ -11,6 +11,7 @@ use ElgiborSolution\AdvancedReports\Events\ReportExportStarted;
 use ElgiborSolution\AdvancedReports\Exceptions\ExportFailedException;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportExport;
+use ElgiborSolution\Support\Tenancy\TenantResolver;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -50,8 +51,12 @@ class ExportReportJob implements ShouldQueue
 
         try {
             $manager = $container->make(AdvancedReportsManager::class);
-            // Authorized when queued (AdvancedReportsManager::queueExport); no user in the worker.
-            $result = $manager->execute($report, $this->parameters);
+            // Authorized when queued (AdvancedReportsManager::queueExport); no user in the worker,
+            // so the export's stored tenant scopes the run (TenantResolver::current() inside runAs).
+            $tenant = $this->export->tenant_id;
+            $result = $tenant === null
+                ? $manager->execute($report, $this->parameters)
+                : $container->make(TenantResolver::class)->runAs((string) $tenant, fn () => $manager->execute($report, $this->parameters));
 
             $format = $this->export->format;
             $disk = $this->options['disk'] ?? config('advanced-reports.export.disk') ?? config('filesystems.default');

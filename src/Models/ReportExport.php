@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ?array $options
  * @property ?string $completed_at
  * @property ?string $error_message
+ * @property ?int $tenant_id
  */
 class ReportExport extends BaseModel
 {

@@ -2,8 +2,9 @@
 
 > Metadata-driven reporting engine for Laravel 12/13 (namespace ElgiborSolution\AdvancedReports). Developers register report sources; JSON definitions select columns, parameters, filters, sorting, grouping, aggregates, formulas, drilldowns and subreports; results render as HTML, JSON, CSV, PDF or XLSX, synchronously, queued or on cron schedules. Ships an authenticated REST API guarded by Reports.* Module.Resource.Action permissions plus a per-report policy and fail-closed tenant scoping.
 
-- Install: `composer require elgibor-solution/laravel-report-builder && php artisan advanced-reports:install`.
-- Publish tags: advanced-reports-config, advanced-reports-migrations, advanced-reports-views.
+- Install: `composer require elgibor-solution/laravel-report-builder && php artisan advanced-reports:install && php artisan migrate`.
+- Publish tags: advanced-reports-config, advanced-reports-views (advanced-reports-migrations optional; migrations auto-load).
+- 3.0: needs elgibor-solution/laravel-support; opt-in response envelope (ELGIBOR_RESPONSE_ENVELOPE); tenant from TenantResolver; flat `routes` config.
 - Optional: laravel-form-builder enables the dynamic data-source bridge.
 
 ## Docs
@@ -12,6 +13,7 @@
 - [AGENTS.md](https://github.com/elgiborsolution/laravel-report-builder/blob/main/AGENTS.md): concise API, config, permissions, events and invariants for agents
 - [OpenAPI](https://github.com/elgiborsolution/laravel-report-builder/blob/main/docs/openapi.json): OpenAPI 3.1 spec of every route with request/response schemas and required permission (`x-permission`)
 - [Config](https://github.com/elgiborsolution/laravel-report-builder/blob/main/config/advanced-reports.php): all configuration keys with comments
+- [UPGRADE](https://github.com/elgiborsolution/laravel-report-builder/blob/main/UPGRADE.md): breaking changes per major with diffs
 - [CHANGELOG](https://github.com/elgiborsolution/laravel-report-builder/blob/main/CHANGELOG.md): release history
 
 ## Optional

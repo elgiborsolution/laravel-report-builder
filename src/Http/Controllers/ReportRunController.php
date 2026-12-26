@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use ElgiborSolution\AdvancedReports\Bridge\SourceMiddleware;
 use ElgiborSolution\AdvancedReports\Http\Requests\RunReportRequest;
@@ -31,7 +32,7 @@ class ReportRunController
 
         $runs = $report->runs()->latest()->limit(50)->get();
 
-        return response()->json(ReportRunResource::collection($runs));
+        return Envelope::enabled() ? Envelope::success(ReportRunResource::collection($runs)) : response()->json(ReportRunResource::collection($runs));
     }
 
     /**
@@ -59,7 +60,7 @@ class ReportRunController
             $rendered = $this->manager->render($report, $format, $parameters);
 
             if ($format === 'json') {
-                return response()->json($rendered);
+                return Envelope::enabled() ? Envelope::success($rendered) : response()->json($rendered);
             }
 
             return response($rendered);
@@ -70,7 +71,7 @@ class ReportRunController
         $runId = $result->metadata['run_id'] ?? null;
         $run = $runId ? ReportRun::find($runId) : null;
 
-        return response()->json([
+        $body = [
             'run' => $run ? (new ReportRunResource($run))->toArray(request()) : null,
             'metadata' => $result->metadata,
             'columns' => $result->columns,
@@ -82,7 +83,9 @@ class ReportRunController
                 'target' => $dd['target'] ?? null,
                 '_meta' => $dd['_meta'] ?? null,
             ], $result->drilldowns),
-        ]);
+        ];
+
+        return Envelope::enabled() ? Envelope::success($body) : response()->json($body);
     }
 
     /**
@@ -90,10 +93,10 @@ class ReportRunController
      *
      * Allowed by ReportPolicy `view` on the run's report.
      */
-    public function show(ReportRun $run): ReportRunResource
+    public function show(ReportRun $run): ReportRunResource|JsonResponse
     {
         $this->manager->authorize('view', $run->report, auth()->user());
 
-        return new ReportRunResource($run);
+        return Envelope::enabled() ? Envelope::success(new ReportRunResource($run)) : new ReportRunResource($run);
     }
 }

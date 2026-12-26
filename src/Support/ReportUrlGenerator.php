@@ -38,7 +38,7 @@ final class ReportUrlGenerator
 
     protected function reportUrl(string $code, array $parameters): ?string
     {
-        $prefix = $this->baseUrl ?: config('advanced-reports.routes.api.prefix', 'api/advanced-reports');
+        $prefix = $this->baseUrl ?: config('advanced-reports.routes.prefix', 'api/advanced-reports');
         $query = http_build_query(['parameters' => $parameters]);
 
         return rtrim((string) url('/'), '/').'/'.trim($prefix, '/').'/reports/'.$code.'/run?'.$query;

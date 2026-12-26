@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
@@ -100,11 +101,15 @@ class ReportPreviewController
                     user: $request->user(),
                 );
             } catch (DefinitionInvalidException $e) {
-                return response()->json(['message' => $e->getMessage()], 422);
+                return Envelope::enabled() ? Envelope::error($e->getMessage(), 422) : response()->json(['message' => $e->getMessage()], 422);
             } catch (\Throwable $e) {
                 // Never leak SQL/driver text to clients; log it under a correlation id.
                 $errorId = (string) Str::uuid();
                 Log::error('advanced-reports preview failed', ['error_id' => $errorId, 'exception' => $e]);
+
+                if (Envelope::enabled()) {
+                    return Envelope::error(config('app.debug') ? 'Preview failed: '.$e->getMessage() : 'Preview failed.', 422);
+                }
 
                 return response()->json(array_filter([
                     'message' => 'Preview failed.',
@@ -120,7 +125,7 @@ class ReportPreviewController
             );
             $rowCount = (int) ($result->metadata['row_count'] ?? 0);
 
-            return response()->json([
+            $body = [
                 'columns' => $result->columns,
                 'rows' => $result->rows->take(self::PREVIEW_LIMIT)->map(fn ($row) => Arr::only((array) $row, $visible))->values()->all(),
                 'aggregates' => $result->aggregates,
@@ -128,7 +133,9 @@ class ReportPreviewController
                 'row_count' => min($rowCount, self::PREVIEW_LIMIT),
                 'truncated' => $rowCount > self::PREVIEW_LIMIT,
                 'metadata' => ['row_count' => min($rowCount, self::PREVIEW_LIMIT), 'truncated' => $rowCount > self::PREVIEW_LIMIT],
-            ]);
+            ];
+
+            return Envelope::enabled() ? Envelope::success($body) : response()->json($body);
         });
     }
 }

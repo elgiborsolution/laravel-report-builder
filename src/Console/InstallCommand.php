@@ -4,37 +4,29 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Console;
 
+use ElgiborSolution\Support\Console\InstallsPackage;
 use Illuminate\Console\Command;
 
 class InstallCommand extends Command
 {
-    protected $signature = 'advanced-reports:install
-                            {--force : Overwrite existing published files}';
+    use InstallsPackage;
 
-    protected $description = 'Publish Advanced Reports config, migrations, and views.';
+    protected $signature = 'advanced-reports:install
+                            {--force : Overwrite already published files}';
+
+    protected $description = 'Publish the Advanced Reports config and views and print the next setup steps.';
 
     public function handle(): int
     {
-        $this->info('Installing ElgiborSolution Advanced Reports...');
+        // Migrations stay loaded from the package (publish them with --tag=advanced-reports-migrations only to edit them).
+        $this->publishTags(['advanced-reports-config', 'advanced-reports-views']);
 
-        $params = $this->option('force') ? ['--provider' => 'ElgiborSolution\AdvancedReports\AdvancedReportsServiceProvider', '--force' => true] : ['--provider' => 'ElgiborSolution\AdvancedReports\AdvancedReportsServiceProvider'];
-
-        $this->call('vendor:publish', array_merge($params, ['--tag' => 'advanced-reports-config']));
-        $this->call('vendor:publish', array_merge($params, ['--tag' => 'advanced-reports-migrations']));
-        $this->call('vendor:publish', array_merge($params, ['--tag' => 'advanced-reports-views']));
-
-        if ($this->confirm('Run the migrations now?', true)) {
-            $this->call('migrate');
-        }
-
-        $this->newLine();
-        $this->info('✓ Advanced Reports installed successfully.');
-        $this->line('Next steps:');
-        $this->line('  1. Register your first source in a ServiceProvider:');
-        $this->line('     AdvancedReports::registerSource(SalesOrderReportSource::class);');
-        $this->line('  2. Generate a source skeleton with:');
-        $this->line('     php artisan make:report-source SalesOrderReportSource');
-        $this->line('  3. Review config/advanced-reports.php for security/performance options.');
+        $this->permissionsHint('advanced-reports');
+        $this->nextSteps([
+            'php artisan migrate (migrations are loaded from the package)',
+            'Register your sources in a service provider: AdvancedReports::registerSource(SalesOrderReportSource::class); scaffold one with php artisan make:report-source SalesOrderReportSource',
+            'Optional renderers: composer require barryvdh/laravel-dompdf (PDF) and/or maatwebsite/excel (XLSX)',
+        ]);
 
         return self::SUCCESS;
     }

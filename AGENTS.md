@@ -6,12 +6,8 @@ Metadata-driven reporting engine for Laravel: registered sources + JSON definiti
 
 ```bash
 composer require elgibor-solution/laravel-report-builder
-php artisan advanced-reports:install          # publishes config, migrations, views; can run migrate
-# or individually:
-php artisan vendor:publish --tag=advanced-reports-config
-php artisan vendor:publish --tag=advanced-reports-migrations
-php artisan vendor:publish --tag=advanced-reports-views
-php artisan migrate
+php artisan advanced-reports:install          # publishes config + views (keeps edited files unless --force), prints permissions + next steps
+php artisan migrate                           # migrations are auto-loaded; install never migrates
 ```
 
 - Provider and `AdvancedReports` facade alias are auto-discovered.
@@ -19,7 +15,8 @@ php artisan migrate
 - Tag `advanced-reports` publishes config + migrations + views together.
 - No env key is required. Optional: `barryvdh/laravel-dompdf` (PDF), `maatwebsite/excel` (XLSX),
   `elgibor-solution/laravel-form-builder` (dynamic data-source bridge routes).
-- API middleware defaults to `['api', 'auth:api']`; change `routes.api.middleware` for another guard.
+- Requires `elgibor-solution/laravel-support` ^1.1 (PackageRoutes, ApiResponse envelope, TenantResolver, LegacyConfig).
+- API middleware defaults to `['api', 'auth:api']`; change `routes.middleware` for another guard.
 
 ## Public API
 
@@ -43,7 +40,7 @@ php artisan migrate
 - Exceptions (`Exceptions\*`): `PermissionDeniedException`, `DefinitionInvalidException`, `SourceNotRegisteredException`, `ReportNotFoundException`, `MissingDependencyException`, `RendererNotFoundException`, ...
 - Commands: `advanced-reports:install [--force]`, `make:report-source`, `advanced-reports:cleanup-runs [--days=] [--dry-run]`, `advanced-reports:run-schedules` (auto-added to the scheduler).
 
-### Routes (prefix `api/advanced-reports`)
+### Routes (prefix `api/advanced-reports`, `PackageRoutes::api('advanced-reports')`)
 
 Full OpenAPI 3.1 spec (request/response schemas, `x-permission`): `docs/openapi.json`.
 
@@ -76,7 +73,7 @@ Policy `X` = `ReportPolicy::X`: allowed for the creator, public reports (view/ru
 ## Config (`config/advanced-reports.php`)
 
 - `database`: connection and table prefix (`advanced_report_`).
-- `security`: `require_source_registration`, `enforce_permissions` (policy checks), `enforce_tenant_scope` + `tenant_column` (global scope on the package's own `BelongsToTenant` models only: `Report`, `ReportRun`, `ReportExport`, `ReportSnapshot`, `ReportSchedule`; not applied to source queries), `tenant_resolver`, `server_parameters` (server-filled custom-SQL placeholders).
+- `security`: `require_source_registration`, `enforce_permissions` (policy checks), `enforce_tenant_scope` + `tenant_column` (global scope on the package's own `BelongsToTenant` models only: `Report`, `ReportRun`, `ReportExport`, `ReportSnapshot`, `ReportSchedule`; not applied to source queries; `tenant_column` is the table column only), `server_parameters` (server-filled custom-SQL placeholders).
 - `permissions`: key → ability name map (below); missing keys fall back to package defaults.
 - `renderers`: format → renderer class (`html`, `json`, `csv`, `pdf`, `xlsx`).
 - `pdf`: driver (`dompdf`, `browsershot`, `custom`) and paper options.
@@ -84,7 +81,8 @@ Policy `X` = `ReportPolicy::X`: allowed for the creator, public reports (view/ru
 - `performance`: lazy collections, `max_rows_sync`, `max_group_rows`, `row_limit`, result cache.
 - `schedules`: enable, cron, lock seconds, queue, notification class, channels.
 - `history`: auto snapshot, run cleanup retention.
-- `routes`: global/API/web enable flags, prefixes, middleware.
+- `routes`: `enabled`, `prefix`, `middleware` (API, `PackageRoutes`), `web.{enabled, prefix, middleware}` (plain group, never enveloped).
+- `removed_env`: `LegacyConfig::env(['ADVANCED_REPORTS_API_ROUTES'])`. Removed in 3.0 (throw `LegacyConfigException` when customized): `routes.api`, `security.tenant_resolver`.
 - `designer`: enable flag.
 
 ## Permissions
@@ -131,7 +129,9 @@ Use `Event::fake([ReportCompleted::class, ...])` and `Queue::fake()` for queued 
 - Formulas run in a restricted Symfony ExpressionLanguage (no `constant()`/`enum()`/`matches`/`..`/`**`/member access, 500-char cap).
 - `decimal` parameters/values are exact strings, never floats (bound as strings; exports keep exact digits).
 - Permissions are 3-segment `Module.Resource.Action` names from config; route guards and policies read them via `Support\Permissions`.
-- Tenant scoping fails closed (tenant-less user sees nothing without `Reports.Tenants.ViewAll`) and covers only the package's `BelongsToTenant` models; registered custom sources filter by tenant themselves and fail closed; the dynamic-source tenant comes from the authenticated user, never request input; `server_parameters` placeholders are always server-filled.
+- Both envelope modes: `ELGIBOR_RESPONSE_ENVELOPE` off = byte-identical 2.2.2 bodies (`tests/Fixtures/legacy/responses.json`), on = `ApiResponse::*` via the mechanical rule (`LegacyResponsesTest`). Keep `ApiResponse::enabled() ? ApiResponse::x(...) : response()->json(...)` inline in controllers (Scramble).
+- Tenancy: never read `X-Tenant`/body tenant for authorization; use `TenantScope::resolveTenantId()` (binding `advanced-reports.tenant` first, then `TenantResolver::current()`), resolve `TenantResolver` per use (scoped). Jobs use `runAs()`: `RunReportScheduleJob` keeps its binding/restore AND wraps the run in `runAs($tenant)`; `ExportReportJob` runs in `runAs($export->tenant_id)`. An explicit tenant scopes even `Reports.Tenants.ViewAll` users.
+- Tenant scoping fails closed (tenant-less user sees nothing without `Reports.Tenants.ViewAll`) and covers only the package's `BelongsToTenant` models; registered custom sources filter by tenant themselves and fail closed; `server_parameters` placeholders are always server-filled.
 - Dynamic (form-builder) sources pass through the data source's own middlewares on preview/run/export.
 - Schedules: each slot is claimed atomically and runs under a per-schedule lock; the job runs as the owner and is skipped if the owner can no longer export. Runs are not retried.
 - Released migrations are immutable: schema changes go in a new migration with rerun-safe guards.
@@ -140,6 +140,6 @@ Use `Event::fake([ReportCompleted::class, ...])` and `Queue::fake()` for queued 
 
 - `composer install`, `composer validate --strict`, `composer audit`, `composer test` (Pest on Orchestra Testbench, in-memory SQLite).
 - Tests: `tests/Feature`, `tests/Unit`; base class `tests/TestCase.php` (set `DB_CONNECTION=pgsql|mysql` to run on those engines).
-- CI (`.github/workflows/ci.yml`): PHP 8.3/Laravel 12 and PHP 8.4/Laravel 13; plus decimal tests on PostgreSQL 16 and MySQL 8.
-- `composer openapi` regenerates `docs/openapi.json` (dedoc/scramble via Testbench, `tools/openapi.php`); `composer openapi:check` fails if it is stale (CI, PHP 8.4/Laravel 13 cell). Rerun after changing routes, controllers, validation rules or models.
-- CHANGELOG.md (Keep a Changelog) entry per change; SemVer, tags without prefix (e.g. `2.1.0`). Breaking changes → next major with an "Upgrading" README section.
+- CI (`.github/workflows/ci.yml`): PHP 8.3/8.4 x Laravel 12/13; the 8.4/13 cell also runs `composer openapi:check`, `composer analyse` (PHPStan level 5 + `phpstan-baseline.neon`; fix new findings instead of baselining), `esol-lint readme README.md`, `esol-lint money src/Engine`; plus decimal tests on PostgreSQL 16 and MySQL 8.
+- `composer openapi` regenerates `docs/openapi.json` (dedoc/scramble via Testbench, `tools/openapi.php`); `composer openapi:check` fails if it is stale (CI checks cell). Rerun after changing routes, controllers, validation rules or models.
+- CHANGELOG.md (Keep a Changelog) entry per change; SemVer, tags without prefix (e.g. `2.1.0`). Breaking changes → next major with a section in UPGRADE.md.

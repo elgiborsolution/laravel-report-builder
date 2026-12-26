@@ -15,8 +15,8 @@ trait BelongsToTenant
 {
     public static function bootBelongsToTenant(): void
     {
-        // Resolves the tenant from the `advanced-reports.tenant` binding, the configured
-        // resolver, or the authenticated user's tenant column (see TenantScope).
+        // Resolves the tenant from the `advanced-reports.tenant` binding, else
+        // TenantResolver::current() (see TenantScope).
         static::addGlobalScope('tenant', function (Builder $builder) {
             app(TenantScope::class)->apply($builder, $builder->getModel());
         });

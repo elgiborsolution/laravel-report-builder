@@ -1,0 +1,319 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method ElgiborSolution\\AdvancedReports\\AdvancedReportsManager\:\:source\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/AdvancedReportsManager.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Bridge/ConnectedSource.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$custom_query\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Bridge/DynamicDataSourceAdapter.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Bridge/DynamicDataSourceAdapter.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$table_name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Bridge/DynamicDataSourceAdapter.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$use_custom_query\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Bridge/DynamicDataSourceAdapter.php
+
+		-
+			message: '#^Method ElgiborSolution\\AdvancedReports\\Console\\MakeReportSourceCommand\:\:getOptions\(\) should return array\<int, Symfony\\Component\\Console\\Input\\InputOption\> but returns array\<int, array\<int, int\|string\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Console/MakeReportSourceCommand.php
+
+		-
+			message: '#^Parameter \#1 \$visibleFields of method ElgiborSolution\\AdvancedReports\\Definitions\\ReportSchemaGenerator\:\:fieldCategories\(\) expects Illuminate\\Support\\Collection\<int, ElgiborSolution\\AdvancedReports\\Sources\\ReportField\>, Illuminate\\Support\\Collection\<string, ElgiborSolution\\AdvancedReports\\Sources\\ReportField\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Definitions/ReportSchemaGenerator.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Support\\Collection\<int, array\> and Illuminate\\Support\\LazyCollection will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: src/Engine/ReportEngine.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/Engine/SubreportResolver.php
+
+		-
+			message: '#^Parameter \#1 \$report of class ElgiborSolution\\AdvancedReports\\Events\\ReportExportCompleted constructor expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Export/Jobs/ExportReportJob.php
+
+		-
+			message: '#^Parameter \#1 \$report of class ElgiborSolution\\AdvancedReports\\Events\\ReportExportFailed constructor expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Export/Jobs/ExportReportJob.php
+
+		-
+			message: '#^Parameter \#1 \$report of class ElgiborSolution\\AdvancedReports\\Events\\ReportExportStarted constructor expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Export/Jobs/ExportReportJob.php
+
+		-
+			message: '#^Parameter \#1 \$report of method ElgiborSolution\\AdvancedReports\\AdvancedReportsManager\:\:execute\(\) expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Export/Jobs/ExportReportJob.php
+
+		-
+			message: '#^Parameter \#1 \$report of method ElgiborSolution\\AdvancedReports\\Export\\Jobs\\ExportReportJob\:\:buildFilename\(\) expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Export/Jobs/ExportReportJob.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$columns\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$table_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\DataSources\\Models\\DataSource\:\:\$use_custom_query\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$table_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$use_custom_query\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,ESolution\\DataSources\\Models\\DataSource\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,ElgiborSolution\\AdvancedReports\\Bridge\\ConnectedSource\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>use_custom_query" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Http/Controllers/DataSourceBridgeController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Http/Controllers/ReportExportController.php
+
+		-
+			message: '#^Parameter \#2 \$report of method ElgiborSolution\\AdvancedReports\\AdvancedReportsManager\:\:authorize\(\) expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Http/Controllers/ReportExportController.php
+
+		-
+			message: '#^Property ElgiborSolution\\AdvancedReports\\Engine\\ReportResult\:\:\$groups \(array\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Http/Controllers/ReportPreviewController.php
+
+		-
+			message: '#^Parameter \#2 \$report of method ElgiborSolution\\AdvancedReports\\AdvancedReportsManager\:\:authorize\(\) expects ElgiborSolution\\AdvancedReports\\Models\\Report, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/ReportRunController.php
+
+		-
+			message: '#^Access to an undefined property ElgiborSolution\\AdvancedReports\\Http\\Resources\\ReportResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ReportResource.php
+
+		-
+			message: '#^Access to an undefined property ElgiborSolution\\AdvancedReports\\Http\\Resources\\ReportResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ReportResource.php
+
+		-
+			message: '#^Access to an undefined property ElgiborSolution\\AdvancedReports\\Http\\Resources\\ReportRunResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ReportRunResource.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/Http/Resources/ReportRunResource.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Models/Report.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Models/ReportExport.php
+
+		-
+			message: '#^Property ElgiborSolution\\AdvancedReports\\Models\\ReportExport\:\:\$completed_at \(string\|null\) does not accept Illuminate\\Support\\Carbon\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Models/ReportExport.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Models/ReportPermission.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Models/ReportRun.php
+
+		-
+			message: '#^Property ElgiborSolution\\AdvancedReports\\Models\\ReportRun\:\:\$finished_at \(string\|null\) does not accept Illuminate\\Support\\Carbon\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: src/Models/ReportRun.php
+
+		-
+			message: '#^Property ElgiborSolution\\AdvancedReports\\Models\\ReportRun\:\:\$started_at \(string\|null\) does not accept Illuminate\\Support\\Carbon\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Models/ReportRun.php
+
+		-
+			message: '#^Access to an undefined property ElgiborSolution\\AdvancedReports\\Models\\ReportSchedule\:\:\$timezone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Models/ReportSchedule.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Models/ReportSchedule.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Models/ReportSchedule.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Models/ReportSchedule.php
+
+		-
+			message: '#^Class App\\Models\\User not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Models/ReportSnapshot.php
+
+		-
+			message: '#^Anonymous function has an unused use \$writeRow\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: src/Renderers/CsvRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Renderers/HtmlRenderer.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between false and ''stream'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Renderers/PdfRenderer.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Security/ReportPolicy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Database\\Query\\Builder\:\:getModel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Sources/ReportSource.php
+
+		-
+			message: '#^Method ElgiborSolution\\AdvancedReports\\Sources\\SourceRegistry\:\:all\(\) should return Illuminate\\Support\\Collection\<string, ElgiborSolution\\AdvancedReports\\Contracts\\ReportSourceContract\> but returns Illuminate\\Support\\Collection\<string, class\-string\<ElgiborSolution\\AdvancedReports\\Contracts\\ReportSourceContract\>\|ElgiborSolution\\AdvancedReports\\Contracts\\ReportSourceContract\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Sources/SourceRegistry.php
+
+		-
+			message: '#^Method ElgiborSolution\\AdvancedReports\\Support\\ReportUrlGenerator\:\:reportUrl\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Support/ReportUrlGenerator.php

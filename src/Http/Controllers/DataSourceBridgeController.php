@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use ElgiborSolution\AdvancedReports\Bridge\ConnectedSource;
 use ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge;
+use ElgiborSolution\Support\Tenancy\TenantResolver;
 use ESolution\DataSources\Models\DataSource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,23 +37,27 @@ class DataSourceBridgeController
         // Prevent duplicate connections.
         $existing = ConnectedSource::where('data_source_id', $dataSourceId)->first();
         if ($existing) {
-            return response()->json([
-                'message' => 'Data source is already connected.',
-                'source_key' => $existing->source_key,
-            ], 409);
+            return Envelope::enabled()
+                ? Envelope::error('Data source is already connected.', 409)
+                : response()->json([
+                    'message' => 'Data source is already connected.',
+                    'source_key' => $existing->source_key,
+                ], 409);
         }
 
         $key = $this->bridge->connect(
             dataSourceId: $dataSourceId,
-            // Tenant comes from the authenticated user, never from request input.
-            tenantId: ($tenant = data_get($request->user(), config('advanced-reports.security.tenant_column', 'tenant_id'))) !== null ? (int) $tenant : null,
+            // Tenant comes from the TenantResolver (authorized), never from the request body.
+            tenantId: ($tenant = app(TenantResolver::class)->current($request)) !== null ? (int) $tenant : null,
             userId: $request->user()?->getAuthIdentifier() ? (int) $request->user()->getAuthIdentifier() : null,
         );
 
-        return response()->json([
-            'message' => 'Data source connected successfully.',
-            'source_key' => $key,
-        ], 201);
+        return Envelope::enabled()
+            ? Envelope::created(['source_key' => $key], 'Data source connected successfully.')
+            : response()->json([
+                'message' => 'Data source connected successfully.',
+                'source_key' => $key,
+            ], 201);
     }
 
     /**
@@ -62,16 +68,16 @@ class DataSourceBridgeController
         $connection = ConnectedSource::where('source_key', $key)->first();
 
         if (! $connection) {
-            return response()->json([
-                'message' => "Connected source [{$key}] not found.",
-            ], 404);
+            return Envelope::enabled()
+                ? Envelope::error("Connected source [{$key}] not found.", 404)
+                : response()->json(['message' => "Connected source [{$key}] not found."], 404);
         }
 
         $this->bridge->disconnect($key);
 
-        return response()->json([
-            'message' => 'Data source disconnected successfully.',
-        ]);
+        return Envelope::enabled()
+            ? Envelope::success(null, 'Data source disconnected successfully.')
+            : response()->json(['message' => 'Data source disconnected successfully.']);
     }
 
     /**
@@ -96,7 +102,7 @@ class DataSourceBridgeController
             ];
         });
 
-        return response()->json(['data' => $data->values()->all()]);
+        return Envelope::enabled() ? Envelope::success($data->values()->all()) : response()->json(['data' => $data->values()->all()]);
     }
 
     /**
@@ -121,6 +127,6 @@ class DataSourceBridgeController
                 ];
             });
 
-        return response()->json(['data' => $available->values()->all()]);
+        return Envelope::enabled() ? Envelope::success($available->values()->all()) : response()->json(['data' => $available->values()->all()]);
     }
 }

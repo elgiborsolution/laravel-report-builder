@@ -7,6 +7,7 @@ namespace ElgiborSolution\AdvancedReports\Tests;
 use ElgiborSolution\AdvancedReports\AdvancedReportsServiceProvider;
 use ElgiborSolution\AdvancedReports\Facades\AdvancedReports;
 use ElgiborSolution\AdvancedReports\Sources\ReportSource;
+use ElgiborSolution\Support\SupportServiceProvider;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,7 @@ abstract class TestCase extends BaseTestCase
 {
     protected function getPackageProviders($app): array
     {
-        return [AdvancedReportsServiceProvider::class];
+        return [SupportServiceProvider::class, AdvancedReportsServiceProvider::class];
     }
 
     protected function getPackageAliases($app): array
@@ -53,7 +54,6 @@ abstract class TestCase extends BaseTestCase
 
         // Disable permission enforcement by default so unit tests can run without auth.
         $app['config']->set('advanced-reports.security.enforce_permissions', false);
-        $app['config']->set('advanced-reports.routes.api.enabled', true);
     }
 
     /** When true, every Reports.* Gate ability is granted (route `can:` middleware passes). */

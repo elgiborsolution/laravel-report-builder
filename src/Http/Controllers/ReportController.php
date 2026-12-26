@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use ElgiborSolution\AdvancedReports\Facades\AdvancedReports;
 use ElgiborSolution\AdvancedReports\Http\Requests\StoreReportRequest;
@@ -20,7 +21,7 @@ class ReportController
     /**
      * List reports visible to the current user.
      */
-    public function index(): AnonymousResourceCollection
+    public function index(): AnonymousResourceCollection|JsonResponse
     {
         $reports = Report::query()
             ->active()
@@ -28,13 +29,13 @@ class ReportController
             ->latest()
             ->paginate(20);
 
-        return ReportResource::collection($reports);
+        return Envelope::enabled() ? Envelope::paginated(ReportResource::collection($reports)) : ReportResource::collection($reports);
     }
 
     /**
      * Store a new report.
      */
-    public function store(StoreReportRequest $request): ReportResource
+    public function store(StoreReportRequest $request): ReportResource|JsonResponse
     {
         $data = $request->validated();
 
@@ -44,7 +45,7 @@ class ReportController
             'created_by' => auth()->id(),
         ]);
 
-        return new ReportResource($report->load('runs'));
+        return Envelope::enabled() ? Envelope::created(new ReportResource($report->load('runs'))) : new ReportResource($report->load('runs'));
     }
 
     /**
@@ -52,11 +53,11 @@ class ReportController
      *
      * Allowed by ReportPolicy `view`: report owner, public report, a report permission row, or `Reports.Reports.View`.
      */
-    public function show(Report $report): ReportResource
+    public function show(Report $report): ReportResource|JsonResponse
     {
         $this->manager->authorize('view', $report, auth()->user());
 
-        return new ReportResource($report->load(['runs', 'exports']));
+        return Envelope::enabled() ? Envelope::success(new ReportResource($report->load(['runs', 'exports']))) : new ReportResource($report->load(['runs', 'exports']));
     }
 
     /**
@@ -64,13 +65,13 @@ class ReportController
      *
      * Allowed by ReportPolicy `edit`: report owner, an `edit` report permission row, or `Reports.Reports.Edit`.
      */
-    public function update(UpdateReportRequest $request, Report $report): ReportResource
+    public function update(UpdateReportRequest $request, Report $report): ReportResource|JsonResponse
     {
         $this->manager->authorize('edit', $report, auth()->user());
 
         $report->update($request->validated());
 
-        return new ReportResource($report->fresh());
+        return Envelope::enabled() ? Envelope::success(new ReportResource($report->fresh())) : new ReportResource($report->fresh());
     }
 
     /**

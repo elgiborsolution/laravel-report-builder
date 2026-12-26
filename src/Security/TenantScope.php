@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ElgiborSolution\AdvancedReports\Security;
 
 use ElgiborSolution\AdvancedReports\Support\Permissions;
+use ElgiborSolution\Support\Tenancy\TenantResolver;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -16,10 +17,8 @@ use Illuminate\Support\Facades\Gate;
  * Global scope that automatically filters queries to the current tenant.
  * Applied to all package models that use the BelongsToTenant trait.
  *
- * The tenant ID is resolved from:
- *  1. The container binding `advanced-reports.tenant`
- *  2. The model attribute itself (if already set)
- *  3. The config-defined resolver closure
+ * The tenant is resolved by resolveTenantId(): the container binding `advanced-reports.tenant`
+ * first, then ElgiborSolution\Support\Tenancy\TenantResolver::current().
  */
 class TenantScope implements Scope
 {
@@ -52,26 +51,19 @@ class TenantScope implements Scope
         }
     }
 
+    /**
+     * The tenant the package models (and server parameter `tenant`) are scoped to.
+     * Explicit tenants come first: the `advanced-reports.tenant` binding (set per schedule run),
+     * then TenantResolver::current() (a runAs() tenant, an authorized X-Tenant, the user's tenant).
+     */
     public function resolveTenantId(): mixed
     {
-        // 1) Explicit container binding.
         if ($this->container->bound('advanced-reports.tenant')) {
             return $this->container->make('advanced-reports.tenant');
         }
 
-        // 2) Config-defined resolver closure.
-        $resolver = config('advanced-reports.security.tenant_resolver');
-        if (is_callable($resolver)) {
-            return $resolver();
-        }
-
-        // 3) Authenticated user attribute.
-        $user = $this->container->make('auth')->user();
-        if ($user && isset($user->{config('advanced-reports.security.tenant_column', 'tenant_id')})) {
-            return $user->{config('advanced-reports.security.tenant_column', 'tenant_id')};
-        }
-
-        return null;
+        // Scoped binding: resolve per call, never keep it (it carries runAs() state).
+        return $this->container->make(TenantResolver::class)->current();
     }
 
     public function remove(Builder $builder, Model $model): void

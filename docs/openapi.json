@@ -700,7 +700,7 @@
     "info": {
         "description": "A metadata-driven dynamic reporting engine for Laravel — definitions, sources, parameters, filters, grouping, aggregates, formulas, drilldowns, subreports, and HTML/PDF/Excel/CSV/JSON output.",
         "title": "elgibor-solution/laravel-report-builder",
-        "version": "2.x"
+        "version": "3.x"
     },
     "openapi": "3.1.2",
     "paths": {
@@ -724,53 +724,128 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "completed_at": {
-                                            "type": "null"
-                                        },
-                                        "disk": {
-                                            "type": "string"
-                                        },
-                                        "error_message": {
-                                            "anyOf": [
-                                                {
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "completed_at": {
+                                                            "type": "null"
+                                                        },
+                                                        "disk": {
+                                                            "type": "string"
+                                                        },
+                                                        "error_message": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "null"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "enum": [
+                                                                        "Export failed."
+                                                                    ],
+                                                                    "type": "string"
+                                                                }
+                                                            ],
+                                                            "description": "Stored message may hold SQL/driver text: only expose it in debug mode."
+                                                        },
+                                                        "file_path": {
+                                                            "type": "string"
+                                                        },
+                                                        "format": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "uuid": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "uuid",
+                                                        "status",
+                                                        "format",
+                                                        "file_path",
+                                                        "disk",
+                                                        "completed_at",
+                                                        "error_message"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "errors": {
                                                     "type": "null"
                                                 },
-                                                {
+                                                "message": {
+                                                    "const": "OK",
                                                     "type": "string"
                                                 },
-                                                {
-                                                    "enum": [
-                                                        "Export failed."
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "completed_at": {
+                                                    "type": "null"
+                                                },
+                                                "disk": {
+                                                    "type": "string"
+                                                },
+                                                "error_message": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "null"
+                                                        },
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "enum": [
+                                                                "Export failed."
+                                                            ],
+                                                            "type": "string"
+                                                        }
                                                     ],
+                                                    "description": "Stored message may hold SQL/driver text: only expose it in debug mode."
+                                                },
+                                                "file_path": {
+                                                    "type": "string"
+                                                },
+                                                "format": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "uuid": {
                                                     "type": "string"
                                                 }
+                                            },
+                                            "required": [
+                                                "uuid",
+                                                "status",
+                                                "format",
+                                                "file_path",
+                                                "disk",
+                                                "completed_at",
+                                                "error_message"
                                             ],
-                                            "description": "Stored message may hold SQL/driver text: only expose it in debug mode."
-                                        },
-                                        "file_path": {
-                                            "type": "string"
-                                        },
-                                        "format": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "string"
-                                        },
-                                        "uuid": {
-                                            "type": "string"
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "uuid",
-                                        "status",
-                                        "format",
-                                        "file_path",
-                                        "disk",
-                                        "completed_at",
-                                        "error_message"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -837,16 +912,45 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "const": "Export file is not ready.",
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "Export file is not ready.",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 409,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "const": "Export file is not ready.",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -867,136 +971,192 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "items": {
-                                                "$ref": "#/components/schemas/ReportResource"
-                                            },
-                                            "type": "array"
-                                        },
-                                        "links": {
+                                    "anyOf": [
+                                        {
                                             "properties": {
-                                                "first": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "last": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "next": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "prev": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "first",
-                                                "last",
-                                                "prev",
-                                                "next"
-                                            ],
-                                            "type": "object"
-                                        },
-                                        "meta": {
-                                            "properties": {
-                                                "current_page": {
-                                                    "minimum": 1,
-                                                    "type": "integer"
-                                                },
-                                                "from": {
-                                                    "minimum": 1,
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "last_page": {
-                                                    "minimum": 1,
-                                                    "type": "integer"
-                                                },
-                                                "links": {
-                                                    "description": "Generated paginator links.",
+                                                "data": {
                                                     "items": {
-                                                        "properties": {
-                                                            "active": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "label": {
-                                                                "type": "string"
-                                                            },
-                                                            "url": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "url",
-                                                            "label",
-                                                            "active"
-                                                        ],
-                                                        "type": "object"
+                                                        "$ref": "#/components/schemas/ReportResource"
                                                     },
                                                     "type": "array"
                                                 },
-                                                "path": {
-                                                    "description": "Base path for paginator generated URLs.",
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                "errors": {
+                                                    "type": "null"
                                                 },
-                                                "per_page": {
-                                                    "description": "Number of items shown per page.",
-                                                    "minimum": 0,
-                                                    "type": "integer"
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
                                                 },
-                                                "to": {
-                                                    "description": "Number of the last item in the slice.",
-                                                    "minimum": 1,
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
+                                                "meta": {
+                                                    "properties": {
+                                                        "current_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current_page",
+                                                        "per_page",
+                                                        "total",
+                                                        "last_page"
+                                                    ],
+                                                    "type": "object"
                                                 },
-                                                "total": {
-                                                    "description": "Total number of items being paginated.",
-                                                    "minimum": 0,
+                                                "status": {
+                                                    "const": 200,
                                                     "type": "integer"
                                                 }
                                             },
                                             "required": [
-                                                "current_page",
-                                                "from",
-                                                "last_page",
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors",
+                                                "meta"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ReportResource"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "links": {
+                                                    "properties": {
+                                                        "first": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "last": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "next": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "prev": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "first",
+                                                        "last",
+                                                        "prev",
+                                                        "next"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "meta": {
+                                                    "properties": {
+                                                        "current_page": {
+                                                            "minimum": 1,
+                                                            "type": "integer"
+                                                        },
+                                                        "from": {
+                                                            "minimum": 1,
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "last_page": {
+                                                            "minimum": 1,
+                                                            "type": "integer"
+                                                        },
+                                                        "links": {
+                                                            "description": "Generated paginator links.",
+                                                            "items": {
+                                                                "properties": {
+                                                                    "active": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "url",
+                                                                    "label",
+                                                                    "active"
+                                                                ],
+                                                                "type": "object"
+                                                            },
+                                                            "type": "array"
+                                                        },
+                                                        "path": {
+                                                            "description": "Base path for paginator generated URLs.",
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "per_page": {
+                                                            "description": "Number of items shown per page.",
+                                                            "minimum": 0,
+                                                            "type": "integer"
+                                                        },
+                                                        "to": {
+                                                            "description": "Number of the last item in the slice.",
+                                                            "minimum": 1,
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "total": {
+                                                            "description": "Total number of items being paginated.",
+                                                            "minimum": 0,
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current_page",
+                                                        "from",
+                                                        "last_page",
+                                                        "links",
+                                                        "path",
+                                                        "per_page",
+                                                        "to",
+                                                        "total"
+                                                    ],
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "required": [
+                                                "data",
                                                 "links",
-                                                "path",
-                                                "per_page",
-                                                "to",
-                                                "total"
+                                                "meta"
                                             ],
                                             "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data",
-                                        "links",
-                                        "meta"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1042,6 +1202,38 @@
                             }
                         },
                         "description": "`ReportResource`"
+                    },
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportResource"
+                                        },
+                                        "errors": {
+                                            "type": "null"
+                                        },
+                                        "message": {
+                                            "const": "Created",
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "const": 201,
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data",
+                                        "errors"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -1228,15 +1420,44 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/ReportResource"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportResource"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1282,15 +1503,44 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/ReportResource"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportResource"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1339,15 +1589,44 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/ReportResource"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportResource"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1601,10 +1880,42 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "items": {
-                                        "$ref": "#/components/schemas/ReportRunResource"
-                                    },
-                                    "type": "array"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ReportRunResource"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "items": {
+                                                "$ref": "#/components/schemas/ReportRunResource"
+                                            },
+                                            "type": "array"
+                                        }
+                                    ]
                                 }
                             }
                         },
@@ -1643,15 +1954,44 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/ReportRunResource"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportRunResource"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportRunResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1679,120 +2019,176 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "current_page": {
-                                            "minimum": 1,
-                                            "type": "integer"
-                                        },
-                                        "data": {
-                                            "items": {
-                                                "$ref": "#/components/schemas/ReportSchedule"
-                                            },
-                                            "type": "array"
-                                        },
-                                        "first_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "from": {
-                                            "minimum": 1,
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
-                                        },
-                                        "last_page": {
-                                            "minimum": 1,
-                                            "type": "integer"
-                                        },
-                                        "last_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "links": {
-                                            "description": "Generated paginator links.",
-                                            "items": {
-                                                "properties": {
-                                                    "active": {
-                                                        "type": "boolean"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ReportSchedule"
                                                     },
-                                                    "label": {
-                                                        "type": "string"
-                                                    },
-                                                    "url": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    }
+                                                    "type": "array"
                                                 },
-                                                "required": [
-                                                    "url",
-                                                    "label",
-                                                    "active"
-                                                ],
-                                                "type": "object"
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "meta": {
+                                                    "properties": {
+                                                        "current_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current_page",
+                                                        "per_page",
+                                                        "total",
+                                                        "last_page"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
                                             },
-                                            "type": "array"
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors",
+                                                "meta"
+                                            ],
+                                            "type": "object"
                                         },
-                                        "next_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "path": {
-                                            "description": "Base path for paginator generated URLs.",
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "per_page": {
-                                            "description": "Number of items shown per page.",
-                                            "minimum": 0,
-                                            "type": "integer"
-                                        },
-                                        "prev_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "to": {
-                                            "description": "Number of the last item in the slice.",
-                                            "minimum": 1,
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
-                                        },
-                                        "total": {
-                                            "description": "Total number of items being paginated.",
-                                            "minimum": 0,
-                                            "type": "integer"
+                                        {
+                                            "properties": {
+                                                "current_page": {
+                                                    "minimum": 1,
+                                                    "type": "integer"
+                                                },
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ReportSchedule"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "first_page_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "minimum": 1,
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last_page": {
+                                                    "minimum": 1,
+                                                    "type": "integer"
+                                                },
+                                                "last_page_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "links": {
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "properties": {
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "next_page_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "path": {
+                                                    "description": "Base path for paginator generated URLs.",
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "per_page": {
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0,
+                                                    "type": "integer"
+                                                },
+                                                "prev_page_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1,
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "data",
+                                                "first_page_url",
+                                                "from",
+                                                "last_page_url",
+                                                "last_page",
+                                                "links",
+                                                "next_page_url",
+                                                "path",
+                                                "per_page",
+                                                "prev_page_url",
+                                                "to",
+                                                "total"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "current_page",
-                                        "data",
-                                        "first_page_url",
-                                        "from",
-                                        "last_page_url",
-                                        "last_page",
-                                        "links",
-                                        "next_page_url",
-                                        "path",
-                                        "per_page",
-                                        "prev_page_url",
-                                        "to",
-                                        "total"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1884,22 +2280,58 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/ReportSchedule"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/ReportSchedule"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
                                                 },
-                                                {
+                                                "errors": {
                                                     "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "Created",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 201,
+                                                    "type": "integer"
                                                 }
-                                            ]
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/ReportSchedule"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -1976,15 +2408,44 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/ReportSchedule"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportSchedule"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ReportSchedule"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2082,22 +2543,58 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/ReportSchedule"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/ReportSchedule"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
                                                 },
-                                                {
+                                                "errors": {
                                                     "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
                                                 }
-                                            ]
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/ReportSchedule"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2132,44 +2629,102 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "items": {
-                                                "properties": {
-                                                    "description": {
-                                                        "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "field_count": {
+                                                                "minimum": 0,
+                                                                "type": "integer"
+                                                            },
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "parameter_count": {
+                                                                "minimum": 0,
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "description",
+                                                            "field_count",
+                                                            "parameter_count"
+                                                        ],
+                                                        "type": "object"
                                                     },
-                                                    "field_count": {
-                                                        "minimum": 0,
-                                                        "type": "integer"
-                                                    },
-                                                    "key": {
-                                                        "type": "string"
-                                                    },
-                                                    "label": {
-                                                        "type": "string"
-                                                    },
-                                                    "parameter_count": {
-                                                        "minimum": 0,
-                                                        "type": "integer"
-                                                    }
+                                                    "type": "array"
                                                 },
-                                                "required": [
-                                                    "key",
-                                                    "label",
-                                                    "description",
-                                                    "field_count",
-                                                    "parameter_count"
-                                                ],
-                                                "type": "object"
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
                                             },
-                                            "type": "array"
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "field_count": {
+                                                                "minimum": 0,
+                                                                "type": "integer"
+                                                            },
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "parameter_count": {
+                                                                "minimum": 0,
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "description",
+                                                            "field_count",
+                                                            "parameter_count"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2287,20 +2842,57 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "const": "Data source connected successfully.",
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "source_key": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "source_key"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "Data source connected successfully.",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 201,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
                                         },
-                                        "source_key": {
-                                            "type": "string"
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "const": "Data source connected successfully.",
+                                                    "type": "string"
+                                                },
+                                                "source_key": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message",
+                                                "source_key"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "source_key"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2316,20 +2908,49 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "const": "Data source is already connected.",
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "Data source is already connected.",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 409,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
                                         },
-                                        "source_key": {
-                                            "type": "string"
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "const": "Data source is already connected.",
+                                                    "type": "string"
+                                                },
+                                                "source_key": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message",
+                                                "source_key"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "source_key"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2460,16 +3081,45 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "const": "Data source disconnected successfully.",
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "Data source disconnected successfully.",
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "const": "Data source disconnected successfully.",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2485,15 +3135,43 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 404,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2526,228 +3204,478 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "aggregate_functions": {
-                                            "maxItems": 5,
-                                            "minItems": 5,
-                                            "prefixItems": [
-                                                {
-                                                    "const": "sum",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "avg",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "min",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "max",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "count",
-                                                    "type": "string"
-                                                }
-                                            ],
-                                            "type": "array"
-                                        },
-                                        "available_formats": {
-                                            "additionalProperties": {
-                                                "type": "string"
-                                            },
-                                            "type": "object"
-                                        },
-                                        "compatible_operators": {
-                                            "additionalProperties": {
-                                                "type": "string"
-                                            },
-                                            "type": "object"
-                                        },
-                                        "field_categories": {
-                                            "additionalProperties": {
-                                                "items": {
-                                                    "type": "string"
-                                                },
-                                                "type": "array"
-                                            },
-                                            "type": "object"
-                                        },
-                                        "fields": {
-                                            "items": {
-                                                "properties": {
-                                                    "aggregatable": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "description": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "filterable": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "format": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "hidden": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "key": {
-                                                        "type": "string"
-                                                    },
-                                                    "label": {
-                                                        "type": "string"
-                                                    },
-                                                    "sortable": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "type": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "key",
-                                                    "label",
-                                                    "type",
-                                                    "sortable",
-                                                    "filterable",
-                                                    "aggregatable",
-                                                    "hidden",
-                                                    "format",
-                                                    "description"
-                                                ],
-                                                "type": "object"
-                                            },
-                                            "type": "array"
-                                        },
-                                        "formats": {
-                                            "maxItems": 8,
-                                            "minItems": 8,
-                                            "prefixItems": [
-                                                {
-                                                    "const": "string",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "integer",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "decimal",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "currency",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "percentage",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "date",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "datetime",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "boolean",
-                                                    "type": "string"
-                                                }
-                                            ],
-                                            "type": "array"
-                                        },
-                                        "operators": {
-                                            "items": {},
-                                            "type": "array"
-                                        },
-                                        "parameters": {
-                                            "items": {
-                                                "properties": {
-                                                    "allowed_values": {
-                                                        "items": {},
-                                                        "type": [
-                                                            "array",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "default": {},
-                                                    "description": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "required": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "type": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "name",
-                                                    "type",
-                                                    "required",
-                                                    "default",
-                                                    "allowed_values",
-                                                    "description"
-                                                ],
-                                                "type": "object"
-                                            },
-                                            "type": "array"
-                                        },
-                                        "source": {
+                                    "anyOf": [
+                                        {
                                             "properties": {
-                                                "description": {
+                                                "data": {
+                                                    "properties": {
+                                                        "aggregate_functions": {
+                                                            "maxItems": 5,
+                                                            "minItems": 5,
+                                                            "prefixItems": [
+                                                                {
+                                                                    "const": "sum",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "avg",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "min",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "max",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "count",
+                                                                    "type": "string"
+                                                                }
+                                                            ],
+                                                            "type": "array"
+                                                        },
+                                                        "available_formats": {
+                                                            "additionalProperties": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": "object"
+                                                        },
+                                                        "compatible_operators": {
+                                                            "additionalProperties": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": "object"
+                                                        },
+                                                        "field_categories": {
+                                                            "additionalProperties": {
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "type": "array"
+                                                            },
+                                                            "type": "object"
+                                                        },
+                                                        "fields": {
+                                                            "items": {
+                                                                "properties": {
+                                                                    "aggregatable": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "description": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "filterable": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "format": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "hidden": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "sortable": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label",
+                                                                    "type",
+                                                                    "sortable",
+                                                                    "filterable",
+                                                                    "aggregatable",
+                                                                    "hidden",
+                                                                    "format",
+                                                                    "description"
+                                                                ],
+                                                                "type": "object"
+                                                            },
+                                                            "type": "array"
+                                                        },
+                                                        "formats": {
+                                                            "maxItems": 8,
+                                                            "minItems": 8,
+                                                            "prefixItems": [
+                                                                {
+                                                                    "const": "string",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "integer",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "decimal",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "currency",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "percentage",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "date",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "datetime",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "boolean",
+                                                                    "type": "string"
+                                                                }
+                                                            ],
+                                                            "type": "array"
+                                                        },
+                                                        "operators": {
+                                                            "items": {},
+                                                            "type": "array"
+                                                        },
+                                                        "parameters": {
+                                                            "items": {
+                                                                "properties": {
+                                                                    "allowed_values": {
+                                                                        "items": {},
+                                                                        "type": [
+                                                                            "array",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "default": {},
+                                                                    "description": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "required": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "type",
+                                                                    "required",
+                                                                    "default",
+                                                                    "allowed_values",
+                                                                    "description"
+                                                                ],
+                                                                "type": "object"
+                                                            },
+                                                            "type": "array"
+                                                        },
+                                                        "source": {
+                                                            "properties": {
+                                                                "description": {
+                                                                    "type": "string"
+                                                                },
+                                                                "key": {
+                                                                    "type": "string"
+                                                                },
+                                                                "label": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "key",
+                                                                "label",
+                                                                "description"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "suggested_aggregates": {
+                                                            "additionalProperties": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "source",
+                                                        "fields",
+                                                        "parameters",
+                                                        "operators",
+                                                        "aggregate_functions",
+                                                        "formats",
+                                                        "field_categories",
+                                                        "compatible_operators",
+                                                        "suggested_aggregates",
+                                                        "available_formats"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
                                                     "type": "string"
                                                 },
-                                                "key": {
-                                                    "type": "string"
-                                                },
-                                                "label": {
-                                                    "type": "string"
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
-                                                "key",
-                                                "label",
-                                                "description"
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
                                             ],
                                             "type": "object"
                                         },
-                                        "suggested_aggregates": {
-                                            "additionalProperties": {
-                                                "type": "string"
+                                        {
+                                            "properties": {
+                                                "aggregate_functions": {
+                                                    "maxItems": 5,
+                                                    "minItems": 5,
+                                                    "prefixItems": [
+                                                        {
+                                                            "const": "sum",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "avg",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "min",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "max",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "count",
+                                                            "type": "string"
+                                                        }
+                                                    ],
+                                                    "type": "array"
+                                                },
+                                                "available_formats": {
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "compatible_operators": {
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "field_categories": {
+                                                    "additionalProperties": {
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": "array"
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "fields": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "aggregatable": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "description": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "filterable": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "format": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "hidden": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "sortable": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "type",
+                                                            "sortable",
+                                                            "filterable",
+                                                            "aggregatable",
+                                                            "hidden",
+                                                            "format",
+                                                            "description"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "formats": {
+                                                    "maxItems": 8,
+                                                    "minItems": 8,
+                                                    "prefixItems": [
+                                                        {
+                                                            "const": "string",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "integer",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "decimal",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "currency",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "percentage",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "date",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "datetime",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "boolean",
+                                                            "type": "string"
+                                                        }
+                                                    ],
+                                                    "type": "array"
+                                                },
+                                                "operators": {
+                                                    "items": {},
+                                                    "type": "array"
+                                                },
+                                                "parameters": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "allowed_values": {
+                                                                "items": {},
+                                                                "type": [
+                                                                    "array",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "default": {},
+                                                            "description": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "required": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "type",
+                                                            "required",
+                                                            "default",
+                                                            "allowed_values",
+                                                            "description"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "source": {
+                                                    "properties": {
+                                                        "description": {
+                                                            "type": "string"
+                                                        },
+                                                        "key": {
+                                                            "type": "string"
+                                                        },
+                                                        "label": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key",
+                                                        "label",
+                                                        "description"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "suggested_aggregates": {
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": "object"
+                                                }
                                             },
+                                            "required": [
+                                                "source",
+                                                "fields",
+                                                "parameters",
+                                                "operators",
+                                                "aggregate_functions",
+                                                "formats",
+                                                "field_categories",
+                                                "compatible_operators",
+                                                "suggested_aggregates",
+                                                "available_formats"
+                                            ],
                                             "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "source",
-                                        "fields",
-                                        "parameters",
-                                        "operators",
-                                        "aggregate_functions",
-                                        "formats",
-                                        "field_categories",
-                                        "compatible_operators",
-                                        "suggested_aggregates",
-                                        "available_formats"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2763,15 +3691,43 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 404,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -2804,197 +3760,416 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "aggregate_functions": {
-                                            "maxItems": 5,
-                                            "minItems": 5,
-                                            "prefixItems": [
-                                                {
-                                                    "const": "sum",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "avg",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "min",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "max",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "count",
-                                                    "type": "string"
-                                                }
-                                            ],
-                                            "type": "array"
-                                        },
-                                        "fields": {
-                                            "items": {
-                                                "properties": {
-                                                    "aggregatable": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "description": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "filterable": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "format": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "hidden": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "key": {
-                                                        "type": "string"
-                                                    },
-                                                    "label": {
-                                                        "type": "string"
-                                                    },
-                                                    "sortable": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "type": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "key",
-                                                    "label",
-                                                    "type",
-                                                    "sortable",
-                                                    "filterable",
-                                                    "aggregatable",
-                                                    "hidden",
-                                                    "format",
-                                                    "description"
-                                                ],
-                                                "type": "object"
-                                            },
-                                            "type": "array"
-                                        },
-                                        "formats": {
-                                            "maxItems": 8,
-                                            "minItems": 8,
-                                            "prefixItems": [
-                                                {
-                                                    "const": "string",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "integer",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "decimal",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "currency",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "percentage",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "date",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "datetime",
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "const": "boolean",
-                                                    "type": "string"
-                                                }
-                                            ],
-                                            "type": "array"
-                                        },
-                                        "operators": {
-                                            "items": {},
-                                            "type": "array"
-                                        },
-                                        "parameters": {
-                                            "items": {
-                                                "properties": {
-                                                    "allowed_values": {
-                                                        "items": {},
-                                                        "type": [
-                                                            "array",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "default": {},
-                                                    "description": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "required": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "type": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "name",
-                                                    "type",
-                                                    "required",
-                                                    "default",
-                                                    "allowed_values",
-                                                    "description"
-                                                ],
-                                                "type": "object"
-                                            },
-                                            "type": "array"
-                                        },
-                                        "source": {
+                                    "anyOf": [
+                                        {
                                             "properties": {
-                                                "description": {
+                                                "data": {
+                                                    "properties": {
+                                                        "aggregate_functions": {
+                                                            "maxItems": 5,
+                                                            "minItems": 5,
+                                                            "prefixItems": [
+                                                                {
+                                                                    "const": "sum",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "avg",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "min",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "max",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "count",
+                                                                    "type": "string"
+                                                                }
+                                                            ],
+                                                            "type": "array"
+                                                        },
+                                                        "fields": {
+                                                            "items": {
+                                                                "properties": {
+                                                                    "aggregatable": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "description": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "filterable": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "format": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "hidden": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "sortable": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label",
+                                                                    "type",
+                                                                    "sortable",
+                                                                    "filterable",
+                                                                    "aggregatable",
+                                                                    "hidden",
+                                                                    "format",
+                                                                    "description"
+                                                                ],
+                                                                "type": "object"
+                                                            },
+                                                            "type": "array"
+                                                        },
+                                                        "formats": {
+                                                            "maxItems": 8,
+                                                            "minItems": 8,
+                                                            "prefixItems": [
+                                                                {
+                                                                    "const": "string",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "integer",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "decimal",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "currency",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "percentage",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "date",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "datetime",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "boolean",
+                                                                    "type": "string"
+                                                                }
+                                                            ],
+                                                            "type": "array"
+                                                        },
+                                                        "operators": {
+                                                            "items": {},
+                                                            "type": "array"
+                                                        },
+                                                        "parameters": {
+                                                            "items": {
+                                                                "properties": {
+                                                                    "allowed_values": {
+                                                                        "items": {},
+                                                                        "type": [
+                                                                            "array",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "default": {},
+                                                                    "description": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "required": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "type",
+                                                                    "required",
+                                                                    "default",
+                                                                    "allowed_values",
+                                                                    "description"
+                                                                ],
+                                                                "type": "object"
+                                                            },
+                                                            "type": "array"
+                                                        },
+                                                        "source": {
+                                                            "properties": {
+                                                                "description": {
+                                                                    "type": "string"
+                                                                },
+                                                                "key": {
+                                                                    "type": "string"
+                                                                },
+                                                                "label": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "key",
+                                                                "label",
+                                                                "description"
+                                                            ],
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "source",
+                                                        "fields",
+                                                        "parameters",
+                                                        "operators",
+                                                        "aggregate_functions",
+                                                        "formats"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "const": "OK",
                                                     "type": "string"
                                                 },
-                                                "key": {
-                                                    "type": "string"
-                                                },
-                                                "label": {
-                                                    "type": "string"
+                                                "status": {
+                                                    "const": 200,
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
-                                                "key",
-                                                "label",
-                                                "description"
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "aggregate_functions": {
+                                                    "maxItems": 5,
+                                                    "minItems": 5,
+                                                    "prefixItems": [
+                                                        {
+                                                            "const": "sum",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "avg",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "min",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "max",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "count",
+                                                            "type": "string"
+                                                        }
+                                                    ],
+                                                    "type": "array"
+                                                },
+                                                "fields": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "aggregatable": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "description": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "filterable": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "format": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "hidden": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "sortable": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "type",
+                                                            "sortable",
+                                                            "filterable",
+                                                            "aggregatable",
+                                                            "hidden",
+                                                            "format",
+                                                            "description"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "formats": {
+                                                    "maxItems": 8,
+                                                    "minItems": 8,
+                                                    "prefixItems": [
+                                                        {
+                                                            "const": "string",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "integer",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "decimal",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "currency",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "percentage",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "date",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "datetime",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "boolean",
+                                                            "type": "string"
+                                                        }
+                                                    ],
+                                                    "type": "array"
+                                                },
+                                                "operators": {
+                                                    "items": {},
+                                                    "type": "array"
+                                                },
+                                                "parameters": {
+                                                    "items": {
+                                                        "properties": {
+                                                            "allowed_values": {
+                                                                "items": {},
+                                                                "type": [
+                                                                    "array",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "default": {},
+                                                            "description": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "required": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "type",
+                                                            "required",
+                                                            "default",
+                                                            "allowed_values",
+                                                            "description"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "source": {
+                                                    "properties": {
+                                                        "description": {
+                                                            "type": "string"
+                                                        },
+                                                        "key": {
+                                                            "type": "string"
+                                                        },
+                                                        "label": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key",
+                                                        "label",
+                                                        "description"
+                                                    ],
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "required": [
+                                                "source",
+                                                "fields",
+                                                "parameters",
+                                                "operators",
+                                                "aggregate_functions",
+                                                "formats"
                                             ],
                                             "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "source",
-                                        "fields",
-                                        "parameters",
-                                        "operators",
-                                        "aggregate_functions",
-                                        "formats"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
@@ -3010,15 +4185,43 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "errors": {
+                                                    "type": "null"
+                                                },
+                                                "message": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "const": 404,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message",
+                                                "data",
+                                                "errors"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ],
+                                            "type": "object"
                                         }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ],
-                                    "type": "object"
+                                    ]
                                 }
                             }
                         },
