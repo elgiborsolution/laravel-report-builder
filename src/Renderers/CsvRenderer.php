@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class CsvRenderer implements ReportRenderer
 {
+    use Concerns\ProjectsColumns;
+
     public function __construct(protected Formatter $formatter) {}
 
     public function format(): string
@@ -37,9 +39,7 @@ final class CsvRenderer implements ReportRenderer
             fclose($fp);
         };
 
-        $columns = $result->columns;
-
-        return new StreamedResponse(function () use ($result, $columns, $writeRow, $bom, $options) {
+        return new StreamedResponse(function () use ($result, $writeRow, $bom, $options) {
             $handle = fopen('php://output', 'w');
             if (! $handle) {
                 return;
@@ -50,48 +50,14 @@ final class CsvRenderer implements ReportRenderer
                 fwrite($handle, "\xEF\xBB\xBF");
             }
 
-            // Header row.
-            $headers = array_map(
-                fn ($col) => $col['label'] ?? ucfirst($col['field'] ?? ''),
-                $columns
-            );
-            fputcsv($handle, $headers);
+            fputcsv($handle, $this->headingsFor($result));
 
-            // Data rows.
             foreach ($result->rows as $row) {
-                $cells = [];
-
-                foreach ($columns as $col) {
-                    $field = $col['field'] ?? $col['name'] ?? null;
-                    $format = $col['format'] ?? $col['type'] ?? null;
-                    $value = $field !== null ? data_get($row, $field) : null;
-                    $cells[] = $this->formatter->format($value, $format);
-                }
-
-                // Also include formula fields.
-                foreach ($result->formulas as $f) {
-                    $name = $f['name'] ?? null;
-                    $format = $f['format'] ?? null;
-                    if ($name !== null && array_key_exists($name, $row)) {
-                        $cells[] = $this->formatter->format($row[$name], $format);
-                    }
-                }
-
-                fputcsv($handle, $cells);
+                fputcsv($handle, $this->cellsFor($result, $row));
             }
 
-            // Aggregate footer row (optional).
             if ($result->aggregates && ($options['include_aggregates'] ?? true)) {
-                $footer = array_fill(0, count($columns), '');
-                $aggregateValues = array_values($result->aggregates);
-                // Place aggregate values in the last cells.
-                foreach ($aggregateValues as $i => $val) {
-                    $idx = count($columns) - count($aggregateValues) + $i;
-                    if ($idx >= 0) {
-                        $footer[$idx] = $val;
-                    }
-                }
-                fputcsv($handle, $footer);
+                fputcsv($handle, $this->aggregateRowFor($result));
             }
 
             fclose($handle);

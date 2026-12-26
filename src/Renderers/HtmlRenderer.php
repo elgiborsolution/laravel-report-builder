@@ -82,7 +82,7 @@ final class HtmlRenderer implements ReportRenderer
                 $field = $col['field'] ?? $col['name'] ?? null;
                 $format = $col['format'] ?? $col['type'] ?? null;
                 if ($field !== null && array_key_exists($field, $row)) {
-                    $row[$field] = $this->formatter->format($row[$field], $format);
+                    $row[$field] = $this->formatter->display($row[$field], $format);
                 }
             }
 
@@ -91,7 +91,7 @@ final class HtmlRenderer implements ReportRenderer
                 $name = $f['name'] ?? null;
                 $format = $f['format'] ?? $f['type'] ?? null;
                 if ($name !== null && array_key_exists($name, $row)) {
-                    $row[$name] = $this->formatter->format($row[$name], $format);
+                    $row[$name] = $this->formatter->display($row[$name], $format);
                 }
             }
 

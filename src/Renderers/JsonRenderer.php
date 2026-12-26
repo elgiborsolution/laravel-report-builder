@@ -71,33 +71,28 @@ final class JsonRenderer implements ReportRenderer
     }
 
     /**
-     * Format row values while preserving the associative structure.
+     * Project each row to the report's columns + formulas ({@see ReportResult::project()}) and format
+     * the values, keeping the associative structure and JSON types.
      *
      * @return array<int, array<string,mixed>>
      */
     protected function formatRows(ReportResult $result): array
     {
-        $columns = $result->columns;
-        $formulas = $result->formulas;
+        $formats = [];
+        foreach ($result->columns as $col) {
+            $formats[$col['field'] ?? $col['name'] ?? ''] = $col['format'] ?? $col['type'] ?? null;
+        }
+        foreach ($result->formulas as $f) {
+            $formats[$f['name'] ?? ''] = $f['format'] ?? $f['type'] ?? null;
+        }
 
-        return $result->rows->map(function (array $row) use ($columns, $formulas) {
-            foreach ($columns as $col) {
-                $field = $col['field'] ?? null;
-                $format = $col['format'] ?? $col['type'] ?? null;
-                if ($field !== null && array_key_exists($field, $row)) {
-                    $row[$field] = $this->formatter->format($row[$field], $format);
-                }
+        return $result->rows->map(function (array $row) use ($result, $formats) {
+            $projected = $result->project($row);
+            foreach ($projected as $key => $value) {
+                $projected[$key] = $this->formatter->format($value, $formats[$key] ?? null);
             }
 
-            foreach ($formulas as $f) {
-                $name = $f['name'] ?? null;
-                $format = $f['format'] ?? $f['type'] ?? null;
-                if ($name !== null && array_key_exists($name, $row)) {
-                    $row[$name] = $this->formatter->format($row[$name], $format);
-                }
-            }
-
-            return $row;
+            return $projected;
         })->values()->all();
     }
 }
