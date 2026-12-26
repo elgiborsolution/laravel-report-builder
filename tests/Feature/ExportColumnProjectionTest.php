@@ -77,3 +77,22 @@ it('loads the XLSX renderer without maatwebsite/excel classes', function () {
 
     expect($interfaces)->toBe([]);
 });
+
+it('limits JSON rows to the selected columns in render, run, export job and toArray', function () {
+    $this->actingAsUser();
+    $report = Report::where('code', 'projection')->first();
+    $keys = ['customer_name', 'order_number'];
+
+    expect(array_keys(AdvancedReports::render('projection', 'json')['rows'][0]))->toBe($keys)
+        ->and(array_keys(AdvancedReports::run('projection')->toArray()['rows'][0]))->toBe($keys);
+
+    $run = $this->postJson("/api/advanced-reports/reports/{$report->uuid}/run", ['format' => 'json'])->assertOk();
+    expect(array_keys($run->json('rows.0')))->toBe($keys);
+
+    \Illuminate\Support\Facades\Storage::fake('local');
+    config()->set('advanced-reports.export.disk', 'local');
+    $export = AdvancedReports::queueExport('projection', 'json')->fresh(); // sync queue: the job runs (also used by schedules)
+    $stored = json_decode(\Illuminate\Support\Facades\Storage::disk('local')->get($export->file_path), true);
+
+    expect(array_keys($stored['rows'][0]))->toBe($keys);
+});

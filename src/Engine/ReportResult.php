@@ -47,7 +47,34 @@ final class ReportResult implements Arrayable
             'drilldowns' => $this->drilldowns,
             'conditional_formatting' => $this->conditionalFormatting,
             'layout' => $this->layout,
-            'rows' => $this->rows->all(),
+            'rows' => $this->rows->map(fn (array $row) => $this->project($row))->values()->all(),
         ];
+    }
+
+    /**
+     * The one row projection every output uses: the report's selected columns in declared order,
+     * then formula columns, keyed by field/name. Other source fields never leave the engine.
+     *
+     * @return array<string, mixed>
+     */
+    public function project(array $row): array
+    {
+        $projected = [];
+
+        foreach ($this->columns as $col) {
+            $field = $col['field'] ?? $col['name'] ?? null;
+            if ($field !== null) {
+                $projected[$field] = data_get($row, $field);
+            }
+        }
+
+        foreach ($this->formulas as $formula) {
+            $name = $formula['name'] ?? null;
+            if ($name !== null) {
+                $projected[$name] = $row[$name] ?? null;
+            }
+        }
+
+        return $projected;
     }
 }

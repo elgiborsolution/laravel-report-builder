@@ -7,7 +7,7 @@ namespace ElgiborSolution\AdvancedReports\Renderers\Concerns;
 use ElgiborSolution\AdvancedReports\Engine\ReportResult;
 
 /**
- * The single row projection for tabular exports (CSV, XLSX): exactly the report's columns in
+ * Positional form of {@see ReportResult::project()} for tabular exports (CSV, XLSX): the report's columns in
  * declared order, then formula columns, formatted for display. Source fields that are not
  * selected (or hidden) never reach a cell, and every row has the header's width.
  * Requires a `$formatter` property ({@see \ElgiborSolution\AdvancedReports\Support\Formatter}).
