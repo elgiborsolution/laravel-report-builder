@@ -65,7 +65,7 @@ final class CsvRenderer implements ReportRenderer
                     $field = $col['field'] ?? $col['name'] ?? null;
                     $format = $col['format'] ?? $col['type'] ?? null;
                     $value = $field !== null ? data_get($row, $field) : null;
-                    $cells[] = $this->formatter->format($value, $format);
+                    $cells[] = $this->formatter->display($value, $format);
                 }
 
                 // Also include formula fields.
@@ -73,7 +73,7 @@ final class CsvRenderer implements ReportRenderer
                     $name = $f['name'] ?? null;
                     $format = $f['format'] ?? null;
                     if ($name !== null && array_key_exists($name, $row)) {
-                        $cells[] = $this->formatter->format($row[$name], $format);
+                        $cells[] = $this->formatter->display($row[$name], $format);
                     }
                 }
 
