@@ -16,7 +16,7 @@ use ElgiborSolution\AdvancedReports\Security\ReportPolicy;
 use ElgiborSolution\AdvancedReports\Sources\SourceRegistry;
 use ElgiborSolution\AdvancedReports\Support\Formatter;
 use ElgiborSolution\AdvancedReports\Support\SafeExpressionEvaluator;
-use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use ElgiborSolution\Support\Config\LegacyConfig;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -69,6 +69,15 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Settings removed in 3.0: fail loudly instead of silently ignoring them (UPGRADE.md).
+        LegacyConfig::assertAbsent('elgibor-solution/laravel-report-builder', 'advanced-reports', [
+            'routes.api' => ['moved up: use routes.enabled, routes.prefix and routes.middleware',
+                ['enabled' => true, 'prefix' => 'api/advanced-reports', 'middleware' => ['api', 'auth:api']]],
+            'security.tenant_resolver' => 'removed: the tenant comes from ElgiborSolution\\Support\\Tenancy\\TenantResolver (config/elgibor.php; bind your own resolver there)',
+        ], [
+            'ADVANCED_REPORTS_API_ROUTES' => 'removed: use ADVANCED_REPORTS_ROUTES_ENABLED',
+        ]);
+
         if ($this->app->runningInConsole()) {
             $this->registerConsoleCommands();
             $this->offerPublishing();
@@ -91,10 +100,6 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
 
         // Boot persisted dynamic data source connections into the registry.
         $this->bootDynamicSources();
-
-        if ($this->app->bound(HttpKernel::class)) {
-            // hook reserved for future middleware (tenant resolution, etc.)
-        }
     }
 
     protected function registerConsoleCommands(): void
@@ -144,9 +149,8 @@ final class AdvancedReportsServiceProvider extends ServiceProvider
     {
         $config = $this->app['config']->get('advanced-reports.routes', []);
 
-        if (($config['api']['enabled'] ?? true) && ($config['enabled'] ?? true)) {
-            $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
-        }
+        // PackageRoutes::api() skips the API group when routes.enabled is false.
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
         if (($config['web']['enabled'] ?? false) && ($config['enabled'] ?? true)) {
             $this->loadRoutesFrom(__DIR__.'/../routes/web.php');

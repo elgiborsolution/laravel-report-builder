@@ -31,11 +31,12 @@ return [
     'security' => [
         'require_source_registration' => true,
         'enforce_permissions' => (bool) env('ADVANCED_REPORTS_ENFORCE_PERMISSIONS', true),
-        // Scopes reports/runs/exports to the current tenant (binding `advanced-reports.tenant`,
-        // `tenant_resolver`, or the authenticated user's tenant column). No tenant = no filter.
+        // Scopes reports/runs/exports to the current tenant: the `advanced-reports.tenant` container
+        // binding (set per schedule run) wins, else ElgiborSolution\Support\Tenancy\TenantResolver::current()
+        // (configure it in config/elgibor.php: user attribute, header, gate). No tenant = no filter.
         'enforce_tenant_scope' => (bool) env('ADVANCED_REPORTS_ENFORCE_TENANT_SCOPE', true),
+        // Column holding the tenant key on the package tables (the user attribute is elgibor.tenancy.user_attribute).
         'tenant_column' => env('ADVANCED_REPORTS_TENANT_COLUMN', 'tenant_id'),
-        'tenant_resolver' => env('ADVANCED_REPORTS_TENANT_RESOLVER', null),
         // Custom-SQL placeholders of form-builder data sources that always take a
         // server value and can never be set by request/definition parameters.
         'server_parameters' => ['tenant_id' => 'tenant', 'user_id' => 'user'],
@@ -175,12 +176,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'routes' => [
+        // Switches the JSON API routes (and, with it, the web routes below).
         'enabled' => (bool) env('ADVANCED_REPORTS_ROUTES_ENABLED', true),
-        'api' => [
-            'enabled' => (bool) env('ADVANCED_REPORTS_API_ROUTES', true),
-            'prefix' => env('ADVANCED_REPORTS_API_PREFIX', 'api/advanced-reports'),
-            'middleware' => ['api', 'auth:api'],
-        ],
+        'prefix' => env('ADVANCED_REPORTS_API_PREFIX', 'api/advanced-reports'),
+        'middleware' => ['api', 'auth:api'],
+        // HTML preview/download pages: a plain group, never enveloped.
         'web' => [
             'enabled' => (bool) env('ADVANCED_REPORTS_WEB_ROUTES', false),
             'prefix' => env('ADVANCED_REPORTS_WEB_PREFIX', 'advanced-reports'),
@@ -196,5 +196,8 @@ return [
     'designer' => [
         'enabled' => (bool) env('ADVANCED_REPORTS_DESIGNER_ENABLED', true),
     ],
+
+    // Removed env vars still set in .env (names only, never values); see UPGRADE.md.
+    'removed_env' => \ElgiborSolution\Support\Config\LegacyConfig::env(['ADVANCED_REPORTS_API_ROUTES']),
 
 ];

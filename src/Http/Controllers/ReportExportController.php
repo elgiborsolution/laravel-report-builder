@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use ElgiborSolution\AdvancedReports\Bridge\SourceMiddleware;
 use ElgiborSolution\AdvancedReports\Http\Requests\ExportReportRequest;
@@ -45,11 +46,13 @@ class ReportExportController
         if ($queued) {
             $export = $this->manager->queueExport($report, $format, $parameters, $options);
 
-            return response()->json([
-                'message' => 'Export queued.',
-                'export_uuid' => $export->uuid,
-                'status' => $export->status,
-            ], 202);
+            return Envelope::enabled()
+                ? Envelope::success(['export_uuid' => $export->uuid, 'status' => $export->status], 'Export queued.', 202)
+                : response()->json([
+                    'message' => 'Export queued.',
+                    'export_uuid' => $export->uuid,
+                    'status' => $export->status,
+                ], 202);
         }
 
         $rendered = $this->manager->export($report, $format, $parameters, $options);
@@ -57,7 +60,7 @@ class ReportExportController
         // Renderers return a Response (csv/pdf/xlsx), an array (json) or a string (html).
         return match (true) {
             $rendered instanceof Response => $rendered,
-            is_array($rendered) => response()->json($rendered),
+            is_array($rendered) => Envelope::enabled() ? Envelope::success($rendered) : response()->json($rendered),
             default => response((string) $rendered),
         };
     }
@@ -71,7 +74,7 @@ class ReportExportController
     {
         $this->manager->authorize('view', $export->report, auth()->user());
 
-        return response()->json([
+        $body = [
             'uuid' => $export->uuid,
             'status' => $export->status,
             'format' => $export->format,
@@ -81,7 +84,9 @@ class ReportExportController
             // Stored message may hold SQL/driver text: only expose it in debug mode.
             'error_message' => $export->error_message === null ? null
                 : (config('app.debug') ? $export->error_message : 'Export failed.'),
-        ]);
+        ];
+
+        return Envelope::enabled() ? Envelope::success($body) : response()->json($body);
     }
 
     /**
@@ -94,13 +99,13 @@ class ReportExportController
         $this->manager->authorize('export', $export->report, auth()->user());
 
         if ($export->status !== ReportExport::STATUS_COMPLETED || ! $export->file_path) {
-            return response()->json(['message' => 'Export file is not ready.'], 409);
+            return Envelope::enabled() ? Envelope::error('Export file is not ready.', 409) : response()->json(['message' => 'Export file is not ready.'], 409);
         }
 
         $disk = \Illuminate\Support\Facades\Storage::disk($export->disk);
 
         if (! $disk->exists($export->file_path)) {
-            return response()->json(['message' => 'Export file not found on disk.'], 404);
+            return Envelope::enabled() ? Envelope::error('Export file not found on disk.', 404) : response()->json(['message' => 'Export file not found on disk.'], 404);
         }
 
         return $disk->download($export->file_path);

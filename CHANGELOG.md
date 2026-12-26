@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-26
+
+### Breaking
+See [UPGRADE.md](UPGRADE.md).
+- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.0.
+- Routes config is flat: `routes.{enabled, prefix, middleware, web}`; `routes.api` and env `ADVANCED_REPORTS_API_ROUTES`
+  are removed. Default URLs, names and middleware are unchanged.
+- The tenant comes from laravel-support's `TenantResolver` (the `advanced-reports.tenant` binding is still read
+  first); `security.tenant_resolver` is removed and `security.tenant_column` is only the table column. An `X-Tenant`
+  header on the API routes is honoured when the user may access that tenant, else 403.
+- Customized removed settings throw `LegacyConfigException` (maintenance commands and `advanced-reports:install` warn).
+- `advanced-reports:install` publishes config + views only and never runs `migrate`.
+- `PermissionDeniedException::render()` takes the `Request`.
+
+### Added
+- Opt-in response envelope (`ELGIBOR_RESPONSE_ENVELOPE=true`): `{status, message, data, errors}` (+ `meta` on pages)
+  on every API route, errors included. Off (default) stays byte-identical to 2.2.2 (golden tests).
+- Scheduled runs keep the schedule's tenant through `TenantResolver::runAs()` as well as the binding (also for
+  `Reports.Tenants.ViewAll` owners); queued exports run inside `runAs()` of the export's tenant.
+- CI: PHP 8.3/8.4 x Laravel 12/13, PHPStan level 5 (baseline), README and money lint; Dependabot; CODEOWNERS.
+
 ## [2.2.2] - 2026-12-26
 
 ### Changed

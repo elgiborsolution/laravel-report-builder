@@ -145,7 +145,7 @@ class LegacyResponsesTest extends TestCase
         return ['status' => $status, 'message' => $message, 'data' => null, 'errors' => $old['errors'] ?? null];
     }
 
-    public function test_on_mode_keeps_host_routes_and_web_preview_unchanged(): void
+    public function test_on_mode_keeps_host_routes_unchanged(): void
     {
         config(['elgibor.responses.envelope' => true]);
 
@@ -223,7 +223,8 @@ class LegacyResponsesTest extends TestCase
         // Export
         $rec('export_200_json', $this->postJson("$api/reports/$uuid/export", ['format' => 'json', 'parameters' => $params, 'queued' => false]));
         $rec('export_422', $this->postJson("$api/reports/$uuid/export", ['format' => 'nope']));
-        $exportUuid = $rec('export_202_queued', $this->postJson("$api/reports/$uuid/export", ['format' => 'csv', 'parameters' => $params, 'queued' => true]))->json('export_uuid');
+        $exportUuid = $rec('export_202_queued', $this->postJson("$api/reports/$uuid/export", ['format' => 'csv', 'parameters' => $params, 'queued' => true]))
+            ->json(config('elgibor.responses.envelope') ? 'data.export_uuid' : 'export_uuid');
         $rec('exports_show_200', $this->getJson("$api/exports/$exportUuid"));
         $rec('exports_show_404', $this->getJson("$api/exports/00000000-0000-4000-8000-999999999999"));
         DB::table('advanced_report_exports')->where('uuid', $exportUuid)->update(['status' => 'processing']);

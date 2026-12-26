@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use ElgiborSolution\Support\Http\ApiResponse as Envelope;
 use ElgiborSolution\AdvancedReports\Support\Permissions;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use ElgiborSolution\AdvancedReports\Models\Report;
@@ -26,9 +27,11 @@ class ReportScheduleController
     /** List schedules: own schedules, or all with `Reports.Schedules.Manage`. */
     public function index(Request $request): JsonResponse
     {
-        return response()->json(ReportSchedule::query()
+        $page = ReportSchedule::query()
             ->when(! $this->canManage($request), fn ($q) => $q->where('user_id', $request->user()->getAuthIdentifier()))
-            ->latest('id')->paginate(20));
+            ->latest('id')->paginate(20);
+
+        return Envelope::enabled() ? Envelope::paginated($page) : response()->json($page);
     }
 
     /** Show a schedule (owner, or `Reports.Schedules.Manage`). */
@@ -36,7 +39,7 @@ class ReportScheduleController
     {
         $this->authorizeSchedule($request, $schedule);
 
-        return response()->json(['data' => $schedule]);
+        return Envelope::enabled() ? Envelope::success($schedule) : response()->json(['data' => $schedule]);
     }
 
     /** Create a schedule for a report the caller may export (owner = caller). */
@@ -55,7 +58,7 @@ class ReportScheduleController
             'next_run_at' => null,
         ])->save();
 
-        return response()->json(['data' => $schedule->fresh()], 201);
+        return Envelope::enabled() ? Envelope::created($schedule->fresh()) : response()->json(['data' => $schedule->fresh()], 201);
     }
 
     /** Update a schedule (owner, or `Reports.Schedules.Manage`; manager edits are logged). */
@@ -86,7 +89,7 @@ class ReportScheduleController
         // Timing changes recompute the next slot on the next runner tick.
         $schedule->forceFill([...$data, 'next_run_at' => isset($data['cron_expression']) || isset($data['timezone']) ? null : $schedule->next_run_at])->save();
 
-        return response()->json(['data' => $schedule->fresh()]);
+        return Envelope::enabled() ? Envelope::success($schedule->fresh()) : response()->json(['data' => $schedule->fresh()]);
     }
 
     /** Delete a schedule (owner, or `Reports.Schedules.Manage`; manager deletes are logged). */

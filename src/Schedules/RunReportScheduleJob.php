@@ -10,7 +10,9 @@ use ElgiborSolution\AdvancedReports\Export\Jobs\ExportReportJob;
 use ElgiborSolution\AdvancedReports\Models\Report;
 use ElgiborSolution\AdvancedReports\Models\ReportExport;
 use ElgiborSolution\AdvancedReports\Models\ReportSchedule;
+use ElgiborSolution\Support\Tenancy\TenantResolver;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -76,39 +78,46 @@ class RunReportScheduleJob implements ShouldQueue
 
             // Act as the owner: TenantScope, ReportPolicy and Gate all see the owner.
             Auth::setUser($owner);
-            $tenant = $schedule->tenant_id ?? data_get($owner, config('advanced-reports.security.tenant_column', 'tenant_id'));
+            // The schedule's tenant scopes the run even for a Reports.Tenants.ViewAll owner: the binding is read
+            // first by TenantScope, runAs() covers everything that asks TenantResolver::current() (no request here).
+            $tenant = $schedule->tenant_id ?? app(TenantResolver::class)->forUser($owner);
             $tenant !== null ? $container->instance('advanced-reports.tenant', $tenant) : $container->forgetInstance('advanced-reports.tenant');
 
-            $report = Report::query()->whereKey($schedule->report_id)->first();
-            $exportPermission = Permissions::name('reports.export');
-            if ($report === null
-                || Gate::forUser($owner)->denies($exportPermission) || Gate::forUser($owner)->denies('export', $report)) {
-                throw new ScheduleSkipped('Schedule owner may no longer export this report.');
-            }
-
-            $opts = ExportOptions::fromArray(['format' => $schedule->format, 'queued' => true]);
-            $export = ReportExport::create([
-                'report_id' => $report->id,
-                'user_id' => $owner->getAuthIdentifier(),
-                'format' => $schedule->format,
-                'status' => ReportExport::STATUS_PENDING,
-                'disk' => $opts->disk,
-                'options' => $opts->toArray(),
-                'tenant_id' => $report->tenant_id,
-            ]);
-            (new ExportReportJob($export, (array) ($schedule->parameters ?? []), $opts->toArray()))->handle($container);
-
-            $this->deliver($schedule, $export->fresh());
-
-            $schedule->forceFill([
-                'last_run_at' => now(), 'last_status' => ReportSchedule::STATUS_COMPLETED,
-                'last_error_id' => null, 'last_export_id' => $export->id,
-            ])->save();
+            app(TenantResolver::class)->runAs($tenant === null ? null : (string) $tenant, fn () => $this->export($container, $schedule, $owner));
         } catch (\Throwable $e) {
             $errorId = (string) Str::uuid();
             Log::error('advanced-reports schedule run failed', ['error_id' => $errorId, 'schedule_id' => $schedule->id, 'exception' => $e]);
             $schedule->forceFill(['last_run_at' => now(), 'last_status' => ReportSchedule::STATUS_FAILED, 'last_error_id' => $errorId])->save();
         }
+    }
+
+    private function export(Container $container, ReportSchedule $schedule, Authenticatable $owner): void
+    {
+        $report = Report::query()->whereKey($schedule->report_id)->first();
+        $exportPermission = Permissions::name('reports.export');
+        if ($report === null
+            || Gate::forUser($owner)->denies($exportPermission) || Gate::forUser($owner)->denies('export', $report)) {
+            throw new ScheduleSkipped('Schedule owner may no longer export this report.');
+        }
+
+        $opts = ExportOptions::fromArray(['format' => $schedule->format, 'queued' => true]);
+        $export = ReportExport::create([
+            'report_id' => $report->id,
+            'user_id' => $owner->getAuthIdentifier(),
+            'format' => $schedule->format,
+            'status' => ReportExport::STATUS_PENDING,
+            'disk' => $opts->disk,
+            'options' => $opts->toArray(),
+            'tenant_id' => $report->tenant_id,
+        ]);
+        (new ExportReportJob($export, (array) ($schedule->parameters ?? []), $opts->toArray()))->handle($container);
+
+        $this->deliver($schedule, $export->fresh());
+
+        $schedule->forceFill([
+            'last_run_at' => now(), 'last_status' => ReportSchedule::STATUS_COMPLETED,
+            'last_error_id' => null, 'last_export_id' => $export->id,
+        ])->save();
     }
 
     private function deliver(ReportSchedule $schedule, ReportExport $export): void
