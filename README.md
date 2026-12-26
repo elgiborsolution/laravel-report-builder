@@ -341,4 +341,4 @@ The test suite uses Pest on Orchestra Testbench with an in-memory SQLite databas
 
 ## License
 
-This package is released under the MIT license.
+This package is released under the Apache License 2.0.
