@@ -8,6 +8,7 @@ use ElgiborSolution\AdvancedReports\Contracts\ReportSourceContract;
 use ElgiborSolution\AdvancedReports\Sources\ReportField;
 use ElgiborSolution\AdvancedReports\Sources\SourceRegistry;
 use ElgiborSolution\AdvancedReports\Support\FieldTypeOperatorMap;
+use Illuminate\Support\Collection;
 
 /**
  * Produces the JSON schema a frontend drag-and-drop designer consumes to
@@ -64,15 +65,7 @@ final class ReportSchemaGenerator
 
         $visibleFields = $source->fields()->reject(fn (ReportField $f) => $f->hidden);
 
-        // Group fields by dot-notation prefix (e.g., "customer.name" -> "customer").
-        $fieldCategories = $visibleFields
-            ->groupBy(function (ReportField $field) {
-                $parts = explode('.', $field->key);
-
-                return count($parts) > 1 ? $parts[0] : '_root';
-            })
-            ->map(fn ($fields) => $fields->map(fn (ReportField $f) => $f->key)->values()->all())
-            ->all();
+        $fieldCategories = $this->fieldCategories($visibleFields);
 
         // Per-field compatible operators.
         $compatibleOperators = $visibleFields
@@ -102,6 +95,25 @@ final class ReportSchemaGenerator
             'suggested_aggregates' => $suggestedAggregates,
             'available_formats' => $availableFormats,
         ]);
+    }
+
+    /**
+     * Group field keys by dot-notation prefix (e.g., "customer.name" -> "customer").
+     * Explicit return type keeps the OpenAPI schema identical on Laravel 12 and 13.
+     *
+     * @param  Collection<int, ReportField>  $visibleFields
+     * @return array<string, list<string>>
+     */
+    private function fieldCategories(Collection $visibleFields): array
+    {
+        return $visibleFields
+            ->groupBy(function (ReportField $field) {
+                $parts = explode('.', $field->key);
+
+                return count($parts) > 1 ? $parts[0] : '_root';
+            })
+            ->map(fn ($fields) => $fields->map(fn (ReportField $f) => $f->key)->values()->all())
+            ->all();
     }
 
     /** @return array<int,array<string,mixed>> */

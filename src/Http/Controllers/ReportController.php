@@ -49,6 +49,8 @@ class ReportController
 
     /**
      * Show a single report.
+     *
+     * Allowed by ReportPolicy `view`: report owner, public report, a report permission row, or `Reports.Reports.View`.
      */
     public function show(Report $report): ReportResource
     {
@@ -59,6 +61,8 @@ class ReportController
 
     /**
      * Update a report.
+     *
+     * Allowed by ReportPolicy `edit`: report owner, an `edit` report permission row, or `Reports.Reports.Edit`.
      */
     public function update(UpdateReportRequest $request, Report $report): ReportResource
     {
@@ -71,6 +75,8 @@ class ReportController
 
     /**
      * Delete a report.
+     *
+     * Allowed by ReportPolicy `delete`: report owner, a `delete` report permission row, or `Reports.Reports.Delete`.
      */
     public function destroy(Report $report): JsonResponse
     {

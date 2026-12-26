@@ -1,0 +1,3041 @@
+{
+    "components": {
+        "responses": {
+            "AuthenticationException": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "message": {
+                                    "description": "Error overview.",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ],
+                            "type": "object"
+                        }
+                    }
+                },
+                "description": "Unauthenticated"
+            },
+            "AuthorizationException": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "message": {
+                                    "description": "Error overview.",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ],
+                            "type": "object"
+                        }
+                    }
+                },
+                "description": "Authorization error"
+            },
+            "ModelNotFoundException": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "message": {
+                                    "description": "Error overview.",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ],
+                            "type": "object"
+                        }
+                    }
+                },
+                "description": "Not found"
+            },
+            "ValidationException": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "errors": {
+                                    "additionalProperties": {
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
+                                    },
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "type": "object"
+                                },
+                                "message": {
+                                    "description": "Errors overview.",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ],
+                            "type": "object"
+                        }
+                    }
+                },
+                "description": "Validation error"
+            }
+        },
+        "schemas": {
+            "ExportReportRequest": {
+                "properties": {
+                    "filename": {
+                        "maxLength": 255,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "format": {
+                        "enum": [
+                            "pdf",
+                            "xlsx",
+                            "csv",
+                            "json"
+                        ],
+                        "type": "string"
+                    },
+                    "orientation": {
+                        "enum": [
+                            "portrait",
+                            "landscape",
+                            null
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "paper": {
+                        "enum": [
+                            "a4",
+                            "a3",
+                            "letter",
+                            "legal",
+                            null
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parameters": {
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    },
+                    "queued": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "format"
+                ],
+                "title": "ExportReportRequest",
+                "type": "object"
+            },
+            "ReportResource": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "data_source": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "exports_count": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "minimum": 0,
+                                "type": "integer"
+                            }
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "is_public": {
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "runs_count": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "minimum": 0,
+                                "type": "integer"
+                            }
+                        ]
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "uuid",
+                    "name",
+                    "code",
+                    "description",
+                    "data_source",
+                    "is_public",
+                    "is_active",
+                    "created_by",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ReportResource",
+                "type": "object"
+            },
+            "ReportRunResource": {
+                "properties": {
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "error_message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finished_at": {
+                        "type": "null"
+                    },
+                    "parameters": {
+                        "items": {},
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    },
+                    "report": {
+                        "$ref": "#/components/schemas/ReportResource"
+                    },
+                    "report_id": {
+                        "type": "integer"
+                    },
+                    "row_count": {
+                        "type": "integer"
+                    },
+                    "started_at": {
+                        "type": "null"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "items": {},
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "uuid",
+                    "report_id",
+                    "status",
+                    "parameters",
+                    "row_count",
+                    "summary",
+                    "started_at",
+                    "finished_at",
+                    "error_message",
+                    "created_at"
+                ],
+                "title": "ReportRunResource",
+                "type": "object"
+            },
+            "ReportSchedule": {
+                "properties": {
+                    "created_at": {
+                        "format": "date-time",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cron_expression": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "last_error_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "last_export_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "last_run_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "last_status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "next_run_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parameters": {
+                        "items": {},
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    },
+                    "recipients": {
+                        "items": {},
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    },
+                    "report_id": {
+                        "type": "integer"
+                    },
+                    "tenant_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "timezone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "updated_at": {
+                        "format": "date-time",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "uuid",
+                    "report_id",
+                    "user_id",
+                    "tenant_id",
+                    "name",
+                    "cron_expression",
+                    "parameters",
+                    "format",
+                    "recipients",
+                    "is_active",
+                    "last_run_at",
+                    "next_run_at",
+                    "created_at",
+                    "updated_at",
+                    "timezone",
+                    "last_status",
+                    "last_error_id",
+                    "last_export_id"
+                ],
+                "title": "ReportSchedule",
+                "type": "object"
+            },
+            "RunReportRequest": {
+                "properties": {
+                    "format": {
+                        "enum": [
+                            "html",
+                            "json",
+                            "pdf",
+                            "xlsx",
+                            "csv",
+                            null
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parameters": {
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    }
+                },
+                "title": "RunReportRequest",
+                "type": "object"
+            },
+            "StoreReportRequest": {
+                "properties": {
+                    "code": {
+                        "maxLength": 100,
+                        "type": "string"
+                    },
+                    "data_source": {
+                        "maxLength": 100,
+                        "type": "string"
+                    },
+                    "definition": {
+                        "properties": {
+                            "aggregates": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "columns": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "data_source": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "drilldowns": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "filters": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "formulas": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "groups": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sorts": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "maxLength": 1000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "is_public": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "maxLength": 255,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "code",
+                    "data_source"
+                ],
+                "title": "StoreReportRequest",
+                "type": "object"
+            },
+            "UpdateReportRequest": {
+                "properties": {
+                    "data_source": {
+                        "maxLength": 100,
+                        "type": "string"
+                    },
+                    "definition": {
+                        "properties": {
+                            "aggregates": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "columns": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "drilldowns": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "filters": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "formulas": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "groups": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            },
+                            "sorts": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": [
+                                    "array",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "maxLength": 1000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "is_public": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "maxLength": 255,
+                        "type": "string"
+                    }
+                },
+                "title": "UpdateReportRequest",
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "scheme": "bearer",
+                "type": "http"
+            }
+        }
+    },
+    "info": {
+        "description": "A metadata-driven dynamic reporting engine for Laravel — definitions, sources, parameters, filters, grouping, aggregates, formulas, drilldowns, subreports, and HTML/PDF/Excel/CSV/JSON output.",
+        "title": "elgibor-solution/laravel-report-builder",
+        "version": "2.x"
+    },
+    "openapi": "3.1.2",
+    "paths": {
+        "/api/advanced-reports/exports/{export}": {
+            "get": {
+                "description": "Allowed by ReportPolicy `view` on the export's report.",
+                "operationId": "advanced-reports.exports.show",
+                "parameters": [
+                    {
+                        "description": "The export UUID",
+                        "in": "path",
+                        "name": "export",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "completed_at": {
+                                            "type": "null"
+                                        },
+                                        "disk": {
+                                            "type": "string"
+                                        },
+                                        "error_message": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "null"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "enum": [
+                                                        "Export failed."
+                                                    ],
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "description": "Stored message may hold SQL/driver text: only expose it in debug mode."
+                                        },
+                                        "file_path": {
+                                            "type": "string"
+                                        },
+                                        "format": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "uuid": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "uuid",
+                                        "status",
+                                        "format",
+                                        "file_path",
+                                        "disk",
+                                        "completed_at",
+                                        "error_message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Show a single export record (polling endpoint for queued exports)",
+                "tags": [
+                    "ReportExport"
+                ]
+            }
+        },
+        "/api/advanced-reports/exports/{export}/download": {
+            "get": {
+                "description": "Allowed by ReportPolicy `export` on the export's report.",
+                "operationId": "advanced-reports.exports.download",
+                "parameters": [
+                    {
+                        "description": "The export UUID",
+                        "in": "path",
+                        "name": "export",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "format": "binary",
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "",
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "enum": [
+                                        "chunked"
+                                    ],
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "const": "Export file is not ready.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "summary": "Download a completed export's file",
+                "tags": [
+                    "ReportExport"
+                ]
+            }
+        },
+        "/api/advanced-reports/reports": {
+            "get": {
+                "operationId": "advanced-reports.reports.index",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "items": {
+                                                "$ref": "#/components/schemas/ReportResource"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "links": {
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "minimum": 1,
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "minimum": 1,
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last_page": {
+                                                    "minimum": 1,
+                                                    "type": "integer"
+                                                },
+                                                "links": {
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "properties": {
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ],
+                                                        "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                },
+                                                "path": {
+                                                    "description": "Base path for paginator generated URLs.",
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "per_page": {
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0,
+                                                    "type": "integer"
+                                                },
+                                                "to": {
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1,
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0,
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Paginated set of `ReportResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "summary": "List reports visible to the current user",
+                "tags": [
+                    "Report"
+                ]
+            },
+            "post": {
+                "description": "Requires permission: `Reports.Reports.Create`.",
+                "operationId": "advanced-reports.reports.store",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "`ReportResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Store a new report",
+                "tags": [
+                    "Report"
+                ],
+                "x-permission": "Reports.Reports.Create"
+            }
+        },
+        "/api/advanced-reports/reports/preview-inline": {
+            "post": {
+                "description": "Returns at most 50 rows.\n\nRequires permission: `Reports.Reports.Create`.",
+                "operationId": "advanced-reports.reports.preview-inline",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "definition": {
+                                        "properties": {
+                                            "data_source": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "data_source"
+                                        ],
+                                        "type": "object"
+                                    },
+                                    "parameters": {
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
+                                    }
+                                },
+                                "required": [
+                                    "definition"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "aggregates": {
+                                            "additionalProperties": {},
+                                            "type": "object"
+                                        },
+                                        "columns": {
+                                            "items": {
+                                                "additionalProperties": {},
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "groups": {
+                                            "items": {},
+                                            "type": "array"
+                                        },
+                                        "metadata": {
+                                            "properties": {
+                                                "row_count": {
+                                                    "type": "integer"
+                                                },
+                                                "truncated": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "row_count",
+                                                "truncated"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "row_count": {
+                                            "type": "integer"
+                                        },
+                                        "rows": {
+                                            "items": {
+                                                "additionalProperties": {},
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "truncated": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "columns",
+                                        "rows",
+                                        "aggregates",
+                                        "groups",
+                                        "row_count",
+                                        "truncated",
+                                        "metadata"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Preview result (max 50 rows)."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Preview from an inline definition (not yet persisted)",
+                "tags": [
+                    "ReportPreview"
+                ],
+                "x-permission": "Reports.Reports.Create"
+            }
+        },
+        "/api/advanced-reports/reports/{report}": {
+            "delete": {
+                "description": "Allowed by ReportPolicy `delete`: report owner, a `delete` report permission row, or `Reports.Reports.Delete`.",
+                "operationId": "advanced-reports.reports.destroy",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Delete a report",
+                "tags": [
+                    "Report"
+                ]
+            },
+            "get": {
+                "description": "Allowed by ReportPolicy `view`: report owner, public report, a report permission row, or `Reports.Reports.View`.",
+                "operationId": "advanced-reports.reports.show",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "`ReportResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Show a single report",
+                "tags": [
+                    "Report"
+                ]
+            },
+            "patch": {
+                "description": "Allowed by ReportPolicy `edit`: report owner, an `edit` report permission row, or `Reports.Reports.Edit`.",
+                "operationId": "elgiborSolution.advancedReports.report.update_11",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateReportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "`ReportResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Update a report",
+                "tags": [
+                    "Report"
+                ]
+            },
+            "put": {
+                "description": "Allowed by ReportPolicy `edit`: report owner, an `edit` report permission row, or `Reports.Reports.Edit`.",
+                "operationId": "advanced-reports.reports.update",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateReportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "`ReportResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Update a report",
+                "tags": [
+                    "Report"
+                ]
+            }
+        },
+        "/api/advanced-reports/reports/{report}/export": {
+            "post": {
+                "description": "Synchronous: the rendered file (pdf/xlsx/csv download) or JSON for `json`. Queued (`queued: true`\nor config `export.queue.enabled`): 202 with `export_uuid`; poll `GET exports/{export}`.\nAllowed by ReportPolicy `export`: report owner, public report, an `export`/`view` report permission row, or `Reports.Reports.Export`.",
+                "operationId": "advanced-reports.reports.export",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExportReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Export synchronously or queue the export",
+                "tags": [
+                    "ReportExport"
+                ]
+            }
+        },
+        "/api/advanced-reports/reports/{report}/preview": {
+            "post": {
+                "description": "Returns at most 50 rows. Allowed by ReportPolicy `run`: report owner, public report, a `run`/`view`\nreport permission row, or `Reports.Reports.Run`.",
+                "operationId": "advanced-reports.reports.preview",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "parameters": {
+                                        "additionalProperties": {},
+                                        "description": "Report parameter values keyed by parameter name.",
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "aggregates": {
+                                            "additionalProperties": {},
+                                            "type": "object"
+                                        },
+                                        "columns": {
+                                            "items": {
+                                                "additionalProperties": {},
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "groups": {
+                                            "items": {},
+                                            "type": "array"
+                                        },
+                                        "metadata": {
+                                            "properties": {
+                                                "row_count": {
+                                                    "type": "integer"
+                                                },
+                                                "truncated": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "row_count",
+                                                "truncated"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "row_count": {
+                                            "type": "integer"
+                                        },
+                                        "rows": {
+                                            "items": {
+                                                "additionalProperties": {},
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "truncated": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "columns",
+                                        "rows",
+                                        "aggregates",
+                                        "groups",
+                                        "row_count",
+                                        "truncated",
+                                        "metadata"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Preview result (max 50 rows)."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Preview an existing (persisted) report",
+                "tags": [
+                    "ReportPreview"
+                ]
+            }
+        },
+        "/api/advanced-reports/reports/{report}/run": {
+            "post": {
+                "description": "Response shape depends on `format`:\n - html  -> Response with HTML body\n - json  -> array (rendered by JsonRenderer)\n - default -> ReportResult metadata + run record\n\nAllowed by ReportPolicy `run`: report owner, public report, a `run`/`view` report permission row, or `Reports.Reports.Run`.",
+                "operationId": "advanced-reports.reports.run",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RunReportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Execute a report run",
+                "tags": [
+                    "ReportRun"
+                ]
+            }
+        },
+        "/api/advanced-reports/reports/{report}/runs": {
+            "get": {
+                "description": "Allowed by ReportPolicy `view`: report owner, public report, a report permission row, or `Reports.Reports.View`.",
+                "operationId": "advanced-reports.runs.index",
+                "parameters": [
+                    {
+                        "description": "The report UUID",
+                        "in": "path",
+                        "name": "report",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ReportRunResource"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Array of `ReportRunResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "List runs for a report",
+                "tags": [
+                    "ReportRun"
+                ]
+            }
+        },
+        "/api/advanced-reports/runs/{run}": {
+            "get": {
+                "description": "Allowed by ReportPolicy `view` on the run's report.",
+                "operationId": "advanced-reports.runs.show",
+                "parameters": [
+                    {
+                        "description": "The run UUID",
+                        "in": "path",
+                        "name": "run",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportRunResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "`ReportRunResource`"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Show a single run record",
+                "tags": [
+                    "ReportRun"
+                ]
+            }
+        },
+        "/api/advanced-reports/schedules": {
+            "get": {
+                "description": "Requires permission: `Reports.Schedules.View`.",
+                "operationId": "advanced-reports.schedules.index",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "current_page": {
+                                            "minimum": 1,
+                                            "type": "integer"
+                                        },
+                                        "data": {
+                                            "items": {
+                                                "$ref": "#/components/schemas/ReportSchedule"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "first_page_url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "from": {
+                                            "minimum": 1,
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "last_page": {
+                                            "minimum": 1,
+                                            "type": "integer"
+                                        },
+                                        "last_page_url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "links": {
+                                            "description": "Generated paginator links.",
+                                            "items": {
+                                                "properties": {
+                                                    "active": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "url",
+                                                    "label",
+                                                    "active"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "next_page_url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "path": {
+                                            "description": "Base path for paginator generated URLs.",
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "per_page": {
+                                            "description": "Number of items shown per page.",
+                                            "minimum": 0,
+                                            "type": "integer"
+                                        },
+                                        "prev_page_url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "to": {
+                                            "description": "Number of the last item in the slice.",
+                                            "minimum": 1,
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "total": {
+                                            "description": "Total number of items being paginated.",
+                                            "minimum": 0,
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "current_page",
+                                        "data",
+                                        "first_page_url",
+                                        "from",
+                                        "last_page_url",
+                                        "last_page",
+                                        "links",
+                                        "next_page_url",
+                                        "path",
+                                        "per_page",
+                                        "prev_page_url",
+                                        "to",
+                                        "total"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                },
+                "summary": "List schedules: own schedules, or all with `Reports.Schedules.Manage`",
+                "tags": [
+                    "ReportSchedule"
+                ],
+                "x-permission": "Reports.Schedules.View"
+            },
+            "post": {
+                "description": "Requires permission: `Reports.Schedules.Create`.",
+                "operationId": "advanced-reports.schedules.store",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "cron_expression": {
+                                        "maxLength": 100,
+                                        "type": "string"
+                                    },
+                                    "format": {
+                                        "enum": [
+                                            "html",
+                                            "json",
+                                            "csv",
+                                            "pdf",
+                                            "xlsx"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    },
+                                    "name": {
+                                        "maxLength": 255,
+                                        "type": "string"
+                                    },
+                                    "parameters": {
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
+                                    },
+                                    "recipients": {
+                                        "items": {
+                                            "format": "email",
+                                            "type": "string"
+                                        },
+                                        "maxItems": 50,
+                                        "minItems": 1,
+                                        "type": "array"
+                                    },
+                                    "report": {
+                                        "format": "uuid",
+                                        "type": "string"
+                                    },
+                                    "timezone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "report",
+                                    "name",
+                                    "cron_expression",
+                                    "format",
+                                    "recipients"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ReportSchedule"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Create a schedule for a report the caller may export (owner = caller)",
+                "tags": [
+                    "ReportSchedule"
+                ],
+                "x-permission": "Reports.Schedules.Create"
+            }
+        },
+        "/api/advanced-reports/schedules/{schedule}": {
+            "delete": {
+                "description": "Requires permission: `Reports.Schedules.Delete`.",
+                "operationId": "advanced-reports.schedules.destroy",
+                "parameters": [
+                    {
+                        "description": "The schedule UUID",
+                        "in": "path",
+                        "name": "schedule",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Delete a schedule (owner, or `Reports.Schedules.Manage`; manager deletes are logged)",
+                "tags": [
+                    "ReportSchedule"
+                ],
+                "x-permission": "Reports.Schedules.Delete"
+            },
+            "get": {
+                "description": "Requires permission: `Reports.Schedules.View`.",
+                "operationId": "advanced-reports.schedules.show",
+                "parameters": [
+                    {
+                        "description": "The schedule UUID",
+                        "in": "path",
+                        "name": "schedule",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ReportSchedule"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "summary": "Show a schedule (owner, or `Reports.Schedules.Manage`)",
+                "tags": [
+                    "ReportSchedule"
+                ],
+                "x-permission": "Reports.Schedules.View"
+            },
+            "put": {
+                "description": "Requires permission: `Reports.Schedules.Edit`.",
+                "operationId": "advanced-reports.schedules.update",
+                "parameters": [
+                    {
+                        "description": "The schedule UUID",
+                        "in": "path",
+                        "name": "schedule",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "cron_expression": {
+                                        "maxLength": 100,
+                                        "type": "string"
+                                    },
+                                    "format": {
+                                        "enum": [
+                                            "html",
+                                            "json",
+                                            "csv",
+                                            "pdf",
+                                            "xlsx"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    },
+                                    "name": {
+                                        "maxLength": 255,
+                                        "type": "string"
+                                    },
+                                    "parameters": {
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
+                                    },
+                                    "recipients": {
+                                        "items": {
+                                            "format": "email",
+                                            "type": "string"
+                                        },
+                                        "maxItems": 50,
+                                        "minItems": 1,
+                                        "type": "array"
+                                    },
+                                    "report": {
+                                        "format": "uuid",
+                                        "type": "string"
+                                    },
+                                    "timezone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ReportSchedule"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Update a schedule (owner, or `Reports.Schedules.Manage`; manager edits are logged)",
+                "tags": [
+                    "ReportSchedule"
+                ],
+                "x-permission": "Reports.Schedules.Edit"
+            }
+        },
+        "/api/advanced-reports/sources": {
+            "get": {
+                "description": "Requires permission: `Reports.Sources.View`.",
+                "operationId": "advanced-reports.sources.index",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "items": {
+                                                "properties": {
+                                                    "description": {
+                                                        "type": "string"
+                                                    },
+                                                    "field_count": {
+                                                        "minimum": 0,
+                                                        "type": "integer"
+                                                    },
+                                                    "key": {
+                                                        "type": "string"
+                                                    },
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "parameter_count": {
+                                                        "minimum": 0,
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "key",
+                                                    "label",
+                                                    "description",
+                                                    "field_count",
+                                                    "parameter_count"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                },
+                "summary": "List all registered sources (lightweight metadata)",
+                "tags": [
+                    "ReportSource"
+                ],
+                "x-permission": "Reports.Sources.View"
+            }
+        },
+        "/api/advanced-reports/sources/available": {
+            "get": {
+                "description": "Requires permission: `Reports.Sources.Connect`.",
+                "operationId": "advanced-reports.sources.available",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "items": {
+                                                "properties": {
+                                                    "column_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "parameter_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "table_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "use_custom_query": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "table_name",
+                                                    "use_custom_query",
+                                                    "column_count",
+                                                    "parameter_count"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Unconnected data sources."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                },
+                "summary": "List DataSources that are NOT yet connected to the report engine",
+                "tags": [
+                    "DataSourceBridge"
+                ],
+                "x-permission": "Reports.Sources.Connect"
+            }
+        },
+        "/api/advanced-reports/sources/connect": {
+            "post": {
+                "description": "Requires permission: `Reports.Sources.Connect`.",
+                "operationId": "advanced-reports.sources.connect",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "data_source_id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "data_source_id"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "const": "Data source connected successfully.",
+                                            "type": "string"
+                                        },
+                                        "source_key": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "source_key"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "const": "Data source is already connected.",
+                                            "type": "string"
+                                        },
+                                        "source_key": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "source_key"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "summary": "Connect a DataSource to the report engine",
+                "tags": [
+                    "DataSourceBridge"
+                ],
+                "x-permission": "Reports.Sources.Connect"
+            }
+        },
+        "/api/advanced-reports/sources/dynamic": {
+            "get": {
+                "description": "Requires permission: `Reports.Sources.View`.",
+                "operationId": "advanced-reports.sources.dynamic",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "items": {
+                                                "properties": {
+                                                    "connected_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_by": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "data_source_id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "data_source_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "source_key": {
+                                                        "type": "string"
+                                                    },
+                                                    "table_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "tenant_id": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "use_custom_query": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "source_key",
+                                                    "data_source_id",
+                                                    "data_source_name",
+                                                    "table_name",
+                                                    "use_custom_query",
+                                                    "tenant_id",
+                                                    "created_by",
+                                                    "connected_at"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Connected sources."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                },
+                "summary": "List all connected dynamic sources",
+                "tags": [
+                    "DataSourceBridge"
+                ],
+                "x-permission": "Reports.Sources.View"
+            }
+        },
+        "/api/advanced-reports/sources/{key}/disconnect": {
+            "delete": {
+                "description": "Requires permission: `Reports.Sources.Disconnect`.",
+                "operationId": "advanced-reports.sources.disconnect",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "key",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "const": "Data source disconnected successfully.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "summary": "Disconnect a dynamic source from the report engine",
+                "tags": [
+                    "DataSourceBridge"
+                ],
+                "x-permission": "Reports.Sources.Disconnect"
+            }
+        },
+        "/api/advanced-reports/sources/{source}/designer-schema": {
+            "get": {
+                "description": "Returns all standard schema data plus field categories, compatible\noperators per field type, suggested aggregates, and available formats.\n\nRequires permission: `Reports.Sources.View`.",
+                "operationId": "advanced-reports.sources.designer-schema",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "source",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "aggregate_functions": {
+                                            "maxItems": 5,
+                                            "minItems": 5,
+                                            "prefixItems": [
+                                                {
+                                                    "const": "sum",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "avg",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "min",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "max",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "count",
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "type": "array"
+                                        },
+                                        "available_formats": {
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "type": "object"
+                                        },
+                                        "compatible_operators": {
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "type": "object"
+                                        },
+                                        "field_categories": {
+                                            "additionalProperties": {
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "type": "array"
+                                            },
+                                            "type": "object"
+                                        },
+                                        "fields": {
+                                            "items": {
+                                                "properties": {
+                                                    "aggregatable": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "filterable": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "format": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "hidden": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "key": {
+                                                        "type": "string"
+                                                    },
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "sortable": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "key",
+                                                    "label",
+                                                    "type",
+                                                    "sortable",
+                                                    "filterable",
+                                                    "aggregatable",
+                                                    "hidden",
+                                                    "format",
+                                                    "description"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "formats": {
+                                            "maxItems": 8,
+                                            "minItems": 8,
+                                            "prefixItems": [
+                                                {
+                                                    "const": "string",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "integer",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "decimal",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "currency",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "percentage",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "date",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "datetime",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "boolean",
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "type": "array"
+                                        },
+                                        "operators": {
+                                            "items": {},
+                                            "type": "array"
+                                        },
+                                        "parameters": {
+                                            "items": {
+                                                "properties": {
+                                                    "allowed_values": {
+                                                        "items": {},
+                                                        "type": [
+                                                            "array",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "default": {},
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "required": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "type",
+                                                    "required",
+                                                    "default",
+                                                    "allowed_values",
+                                                    "description"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "source": {
+                                            "properties": {
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "key": {
+                                                    "type": "string"
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "key",
+                                                "label",
+                                                "description"
+                                            ],
+                                            "type": "object"
+                                        },
+                                        "suggested_aggregates": {
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "source",
+                                        "fields",
+                                        "parameters",
+                                        "operators",
+                                        "aggregate_functions",
+                                        "formats",
+                                        "field_categories",
+                                        "compatible_operators",
+                                        "suggested_aggregates",
+                                        "available_formats"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "summary": "Enhanced schema for the visual report designer",
+                "tags": [
+                    "ReportSource"
+                ],
+                "x-permission": "Reports.Sources.View"
+            }
+        },
+        "/api/advanced-reports/sources/{source}/schema": {
+            "get": {
+                "description": "Requires permission: `Reports.Sources.View`.",
+                "operationId": "advanced-reports.sources.schema",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "source",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "aggregate_functions": {
+                                            "maxItems": 5,
+                                            "minItems": 5,
+                                            "prefixItems": [
+                                                {
+                                                    "const": "sum",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "avg",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "min",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "max",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "count",
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "type": "array"
+                                        },
+                                        "fields": {
+                                            "items": {
+                                                "properties": {
+                                                    "aggregatable": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "filterable": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "format": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "hidden": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "key": {
+                                                        "type": "string"
+                                                    },
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "sortable": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "key",
+                                                    "label",
+                                                    "type",
+                                                    "sortable",
+                                                    "filterable",
+                                                    "aggregatable",
+                                                    "hidden",
+                                                    "format",
+                                                    "description"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "formats": {
+                                            "maxItems": 8,
+                                            "minItems": 8,
+                                            "prefixItems": [
+                                                {
+                                                    "const": "string",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "integer",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "decimal",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "currency",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "percentage",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "date",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "datetime",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "boolean",
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "type": "array"
+                                        },
+                                        "operators": {
+                                            "items": {},
+                                            "type": "array"
+                                        },
+                                        "parameters": {
+                                            "items": {
+                                                "properties": {
+                                                    "allowed_values": {
+                                                        "items": {},
+                                                        "type": [
+                                                            "array",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "default": {},
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "required": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "type",
+                                                    "required",
+                                                    "default",
+                                                    "allowed_values",
+                                                    "description"
+                                                ],
+                                                "type": "object"
+                                            },
+                                            "type": "array"
+                                        },
+                                        "source": {
+                                            "properties": {
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "key": {
+                                                    "type": "string"
+                                                },
+                                                "label": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "key",
+                                                "label",
+                                                "description"
+                                            ],
+                                            "type": "object"
+                                        }
+                                    },
+                                    "required": [
+                                        "source",
+                                        "fields",
+                                        "parameters",
+                                        "operators",
+                                        "aggregate_functions",
+                                        "formats"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "summary": "Full schema for one source (fields, parameters, operators, formats).\nThis is what the frontend designer consumes",
+                "tags": [
+                    "ReportSource"
+                ],
+                "x-permission": "Reports.Sources.View"
+            }
+        }
+    },
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ]
+}

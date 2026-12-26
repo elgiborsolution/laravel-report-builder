@@ -43,6 +43,8 @@ php artisan migrate
 
 ### Routes (prefix `api/advanced-reports`)
 
+Full OpenAPI 3.1 spec (request/response schemas, `x-permission`): `docs/openapi.json`.
+
 | Method | Path | Ability | Purpose |
 |---|---|---|---|
 | GET | `sources` | `Reports.Sources.View` | List registered sources |
@@ -137,4 +139,5 @@ Use `Event::fake([ReportCompleted::class, ...])` and `Queue::fake()` for queued 
 - `composer install`, `composer validate --strict`, `composer audit`, `composer test` (Pest on Orchestra Testbench, in-memory SQLite).
 - Tests: `tests/Feature`, `tests/Unit`; base class `tests/TestCase.php` (set `DB_CONNECTION=pgsql|mysql` to run on those engines).
 - CI (`.github/workflows/ci.yml`): PHP 8.3/Laravel 12 and PHP 8.4/Laravel 13; plus decimal tests on PostgreSQL 16 and MySQL 8.
+- `composer openapi` regenerates `docs/openapi.json` (dedoc/scramble via Testbench, `tools/openapi.php`); `composer openapi:check` fails if it is stale (CI, PHP 8.4/Laravel 13 cell). Rerun after changing routes, controllers, validation rules or models.
 - CHANGELOG.md (Keep a Changelog) entry per change; SemVer, tags without prefix (e.g. `2.1.0`). Breaking changes → next major with an "Upgrading" README section.

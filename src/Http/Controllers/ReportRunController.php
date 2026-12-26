@@ -22,6 +22,8 @@ class ReportRunController
 
     /**
      * List runs for a report.
+     *
+     * Allowed by ReportPolicy `view`: report owner, public report, a report permission row, or `Reports.Reports.View`.
      */
     public function index(Report $report): JsonResponse
     {
@@ -39,6 +41,8 @@ class ReportRunController
      *  - html  -> Response with HTML body
      *  - json  -> array (rendered by JsonRenderer)
      *  - default -> ReportResult metadata + run record
+     *
+     * Allowed by ReportPolicy `run`: report owner, public report, a `run`/`view` report permission row, or `Reports.Reports.Run`.
      */
     public function run(RunReportRequest $request, Report $report): Response
     {
@@ -83,6 +87,8 @@ class ReportRunController
 
     /**
      * Show a single run record.
+     *
+     * Allowed by ReportPolicy `view` on the run's report.
      */
     public function show(ReportRun $run): ReportRunResource
     {

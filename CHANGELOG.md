@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] - 2026-12-26
+
+### Added
+- `docs/openapi.json`: OpenAPI 3.1 spec of every API route (request/response schemas, bearer auth, required permission in `x-permission`), generated with dedoc/scramble (dev-only, pinned 0.13.55) by `tools/openapi.php`.
+- `composer openapi` (regenerate) and `composer openapi:check` (fail on drift; runs in CI on PHP 8.4/Laravel 13).
+- Scramble attributes/PHPDoc on controllers (summaries, ReportPolicy notes, preview `parameters` body, preview and bridge response shapes). Attributes are inert at runtime; no behaviour change.
+
+### Changed
+- `ReportSchemaGenerator::forDesigner()` builds `field_categories` in a typed private helper so the generated schema is identical on Laravel 12 and 13. Same output; no behaviour change.
+
 ## [2.1.1] - 2026-12-26
 
 ### Added
