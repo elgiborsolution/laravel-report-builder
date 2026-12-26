@@ -96,3 +96,25 @@ it('limits JSON rows to the selected columns in render, run, export job and toAr
 
     expect(array_keys($stored['rows'][0]))->toBe($keys);
 });
+
+it('keeps fields referenced by drilldowns in JSON rows, but never hidden ones', function () {
+    Report::where('code', 'projection')->first()->update(['definition' => [
+        'name' => 'Projection',
+        'data_source' => 'sales_orders',
+        'columns' => [['field' => 'customer_name', 'label' => 'Customer']],
+        'sorts' => [['field' => 'order_number', 'direction' => 'asc']],
+        'drilldowns' => [[
+            'trigger' => 'customer_name',
+            'type' => 'url',
+            'target' => '/orders',
+            'parameters' => ['number' => '{{row.order_number}}', 'date' => '{{order_date}}', 'cost' => '{{row.internal_cost}}'],
+        ]],
+    ]]);
+
+    $row = AdvancedReports::render('projection', 'json')['rows'][0];
+
+    expect(array_keys($row))->toBe(['customer_name', 'order_number', 'order_date'])
+        ->and($row['order_number'])->toBe('SO-001')
+        ->and(array_keys(AdvancedReports::run('projection')->toArray()['rows'][0]))->toBe(['customer_name', 'order_number', 'order_date'])
+        ->and(projectionRows('csv')[1])->toBe(['Acme']); // tabular exports stay limited to the columns
+});

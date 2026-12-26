@@ -75,6 +75,37 @@ final class ReportResult implements Arrayable
             }
         }
 
+        // Fields drilldowns resolve client-side ({{row.id}}). Rows never hold hidden fields, so only
+        // visible referenced fields are added; a hidden one stays absent.
+        foreach ($this->drilldownFields() as $field) {
+            if (! array_key_exists($field, $projected) && array_key_exists($field, $row)) {
+                $projected[$field] = $row[$field];
+            }
+        }
+
         return $projected;
+    }
+
+    /** @var array<int,string>|null */
+    private ?array $drilldownFields = null;
+
+    /** @return array<int,string> Fields named by drilldown triggers and {{row.x}} / {{x}} tokens. */
+    private function drilldownFields(): array
+    {
+        if ($this->drilldownFields !== null) {
+            return $this->drilldownFields;
+        }
+
+        $fields = [];
+        foreach ($this->drilldowns as $dd) {
+            if (is_string($dd['trigger'] ?? null)) {
+                $fields[] = $dd['trigger'];
+            }
+            $templates = json_encode([$dd['target'] ?? null, $dd['parameters'] ?? []]) ?: '';
+            preg_match_all('/\{\{\s*(?:row\.)?([A-Za-z_]\w*)\s*\}\}/', $templates, $m);
+            array_push($fields, ...$m[1]);
+        }
+
+        return $this->drilldownFields = array_values(array_unique($fields));
     }
 }

@@ -12,7 +12,7 @@ All notable changes to this project are documented here. The format follows
   Values with more than 15 significant digits are rounded half-up from their exact digits; ICU (used for normal values) rounds half-even, so ties beyond float precision may differ by one in the last shown digit.
 - XLSX: decimals with more than 15 significant digits (Excel's number precision) are written as text cells with the exact value; normal decimals stay numeric. The XLSX renderer also no longer fails outright (syntax error in `headings()`, lazy row collections, header font styling).
 - XLSX rows are projected to the report's columns (order and selection, then formula columns) like CSV, so values sit under their headers and unselected source fields are not exported. CSV and XLSX share one row projection; CSV headers now include formula column labels.
-- JSON output (run/export endpoints, queued and scheduled JSON exports) and `ReportResult::toArray()` return only the report's selected columns and formula columns per row (via `ReportResult::project()`); other visible source fields are no longer included.
+- JSON output (run/export endpoints, queued and scheduled JSON exports) and `ReportResult::toArray()` return only the report's selected columns and formula columns per row (via `ReportResult::project()`), plus visible fields referenced by drilldowns (trigger and `{{row.x}}`/`{{x}}` tokens in target/parameters) so client-side drilldowns keep working; other source fields are no longer included. Hidden fields are never added, even when a drilldown references them (such a token resolves empty).
 - Without maatwebsite/excel, XLSX export throws `MissingDependencyException` instead of a fatal error (the Laravel Excel export moved to `Renderers\Excel\ReportSheetExport`).
 - On PostgreSQL, plain decimal strings compared with `integer`/`decimal` fields (`=`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `between`) are bound as `CAST(? AS numeric)`, so a `decimal` parameter such as `5.0` matches an integer column value 5 (and `5.5` matches nothing) instead of failing with 22P02. MySQL already compares numeric strings by value.
 
@@ -20,7 +20,7 @@ All notable changes to this project are documented here. The format follows
 - CI runs the decimal-parameter tests on PostgreSQL 16 and MySQL 8 (`DB_CONNECTION=pgsql|mysql` in the test suite).
 
 ### Upgrading
-- JSON run/export/schedule output (and `ReportResult::toArray()`) now contains only the report's selected columns and formulas. Clients relying on other source fields in JSON rows (e.g. drilldown ids) must add them as report columns.
+- JSON run/export/schedule output (and `ReportResult::toArray()`) now contains only the report's selected columns and formulas. Fields referenced by drilldowns are kept automatically (except hidden fields); clients relying on any other source fields in JSON rows must add them as report columns.
 - `decimal` parameters must be plain decimal numbers (e.g. `1234.50`); exponents, NaN/INF and separators are rejected.
 
 ## [2.0.0] - 2026-12-25
