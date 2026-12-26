@@ -23,6 +23,7 @@ class ReportScheduleController
 {
     public function __construct(protected AdvancedReportsManager $manager) {}
 
+    /** List schedules: own schedules, or all with `Reports.Schedules.Manage`. */
     public function index(Request $request): JsonResponse
     {
         return response()->json(ReportSchedule::query()
@@ -30,6 +31,7 @@ class ReportScheduleController
             ->latest('id')->paginate(20));
     }
 
+    /** Show a schedule (owner, or `Reports.Schedules.Manage`). */
     public function show(Request $request, ReportSchedule $schedule): JsonResponse
     {
         $this->authorizeSchedule($request, $schedule);
@@ -37,6 +39,7 @@ class ReportScheduleController
         return response()->json(['data' => $schedule]);
     }
 
+    /** Create a schedule for a report the caller may export (owner = caller). */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate($this->rules(true));
@@ -55,6 +58,7 @@ class ReportScheduleController
         return response()->json(['data' => $schedule->fresh()], 201);
     }
 
+    /** Update a schedule (owner, or `Reports.Schedules.Manage`; manager edits are logged). */
     public function update(Request $request, ReportSchedule $schedule): JsonResponse
     {
         $this->authorizeSchedule($request, $schedule);
@@ -85,6 +89,7 @@ class ReportScheduleController
         return response()->json(['data' => $schedule->fresh()]);
     }
 
+    /** Delete a schedule (owner, or `Reports.Schedules.Manage`; manager deletes are logged). */
     public function destroy(Request $request, ReportSchedule $schedule): JsonResponse
     {
         $this->authorizeSchedule($request, $schedule);

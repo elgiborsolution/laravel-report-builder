@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use ElgiborSolution\AdvancedReports\Bridge\ConnectedSource;
 use ElgiborSolution\AdvancedReports\Bridge\DataSourceBridge;
 use ESolution\DataSources\Models\DataSource;
@@ -76,6 +77,7 @@ class DataSourceBridgeController
     /**
      * List all connected dynamic sources.
      */
+    #[ApiResponse(200, 'Connected sources.', type: 'array{data: list<array{id: int, source_key: string, data_source_id: int, data_source_name: string|null, table_name: string|null, use_custom_query: bool, tenant_id: int|null, created_by: int|null, connected_at: string|null}>}')]
     public function listDynamic(): JsonResponse
     {
         $connected = $this->bridge->listConnected();
@@ -100,6 +102,7 @@ class DataSourceBridgeController
     /**
      * List DataSources that are NOT yet connected to the report engine.
      */
+    #[ApiResponse(200, 'Unconnected data sources.', type: 'array{data: list<array{id: int, name: string, table_name: string|null, use_custom_query: bool, column_count: int, parameter_count: int}>}')]
     public function listAvailable(): JsonResponse
     {
         $connectedIds = ConnectedSource::pluck('data_source_id')->all();

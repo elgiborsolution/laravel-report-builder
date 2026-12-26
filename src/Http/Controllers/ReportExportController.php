@@ -21,6 +21,10 @@ class ReportExportController
 
     /**
      * Export synchronously or queue the export.
+     *
+     * Synchronous: the rendered file (pdf/xlsx/csv download) or JSON for `json`. Queued (`queued: true`
+     * or config `export.queue.enabled`): 202 with `export_uuid`; poll `GET exports/{export}`.
+     * Allowed by ReportPolicy `export`: report owner, public report, an `export`/`view` report permission row, or `Reports.Reports.Export`.
      */
     public function export(ExportReportRequest $request, Report $report): Response
     {
@@ -60,6 +64,8 @@ class ReportExportController
 
     /**
      * Show a single export record (polling endpoint for queued exports).
+     *
+     * Allowed by ReportPolicy `view` on the export's report.
      */
     public function show(ReportExport $export): JsonResponse
     {
@@ -80,6 +86,8 @@ class ReportExportController
 
     /**
      * Download a completed export's file.
+     *
+     * Allowed by ReportPolicy `export` on the export's report.
      */
     public function download(ReportExport $export): Response
     {

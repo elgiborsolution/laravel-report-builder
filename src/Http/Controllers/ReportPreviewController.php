@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ElgiborSolution\AdvancedReports\Http\Controllers;
 
+use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\Response as ApiResponse;
 use ElgiborSolution\AdvancedReports\AdvancedReportsManager;
 use ElgiborSolution\AdvancedReports\Bridge\SourceMiddleware;
 use ElgiborSolution\AdvancedReports\Definitions\ReportDefinition;
@@ -26,6 +28,8 @@ class ReportPreviewController
 {
     private const PREVIEW_LIMIT = 50;
 
+    private const PREVIEW_TYPE = 'array{columns: list<array<string, mixed>>, rows: list<array<string, mixed>>, aggregates: array<string, mixed>, groups: array<mixed>, row_count: int, truncated: bool, metadata: array{row_count: int, truncated: bool}}';
+
     public function __construct(
         protected AdvancedReportsManager $manager,
         protected ReportDefinitionValidator $validator,
@@ -34,7 +38,12 @@ class ReportPreviewController
 
     /**
      * Preview an existing (persisted) report.
+     *
+     * Returns at most 50 rows. Allowed by ReportPolicy `run`: report owner, public report, a `run`/`view`
+     * report permission row, or `Reports.Reports.Run`.
      */
+    #[BodyParameter('parameters', 'Report parameter values keyed by parameter name.', required: false, type: 'array<string, mixed>')]
+    #[ApiResponse(200, 'Preview result (max 50 rows).', type: self::PREVIEW_TYPE)]
     public function preview(Request $request, Report $report): Response
     {
         $this->manager->authorize('run', $report, $request->user());
@@ -46,8 +55,10 @@ class ReportPreviewController
 
     /**
      * Preview from an inline definition (not yet persisted).
-     * Route requires the reports.create permission.
+     *
+     * Returns at most 50 rows.
      */
+    #[ApiResponse(200, 'Preview result (max 50 rows).', type: self::PREVIEW_TYPE)]
     public function inlinePreview(Request $request): Response
     {
         $validated = $request->validate([

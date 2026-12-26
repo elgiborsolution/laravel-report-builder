@@ -32,11 +32,12 @@
         "symfony/expression-language": "^6.0|^7.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.0|^11.0",
-        "phpunit/phpunit": "^11.5|^12.0",
-        "pestphp/pest": "^3.8|^4.0",
         "barryvdh/laravel-dompdf": "^2.0|^3.0",
-        "maatwebsite/excel": "^3.1"
+        "dedoc/scramble": "0.13.55",
+        "maatwebsite/excel": "^3.1",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.8|^4.0",
+        "phpunit/phpunit": "^11.5|^12.0"
     },
     "suggest": {
         "barryvdh/laravel-dompdf": "Required for the default PDF renderer.",
@@ -67,7 +68,13 @@
     },
     "scripts": {
         "test": "vendor/bin/pest",
-        "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
+        "test-coverage": "vendor/bin/phpunit --coverage-html coverage",
+        "openapi": "php tools/openapi.php",
+        "openapi:check": "php tools/openapi.php --check"
+    },
+    "scripts-descriptions": {
+        "openapi": "Regenerate docs/openapi.json",
+        "openapi:check": "Fail if docs/openapi.json is out of date"
     },
     "config": {
         "allow-plugins": {

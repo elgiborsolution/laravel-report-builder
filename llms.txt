@@ -10,6 +10,7 @@
 
 - [README](https://github.com/elgiborsolution/laravel-report-builder/blob/main/README.md): install, sources, definitions, routes and permissions, security, scheduling, upgrading
 - [AGENTS.md](https://github.com/elgiborsolution/laravel-report-builder/blob/main/AGENTS.md): concise API, config, permissions, events and invariants for agents
+- [OpenAPI](https://github.com/elgiborsolution/laravel-report-builder/blob/main/docs/openapi.json): OpenAPI 3.1 spec of every route with request/response schemas and required permission (`x-permission`)
 - [Config](https://github.com/elgiborsolution/laravel-report-builder/blob/main/config/advanced-reports.php): all configuration keys with comments
 - [CHANGELOG](https://github.com/elgiborsolution/laravel-report-builder/blob/main/CHANGELOG.md): release history
 
